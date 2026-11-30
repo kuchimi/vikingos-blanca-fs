@@ -36,6 +36,7 @@ export default function MatchTracker({
   teamName = 'VIKINGOS SONDOS BLANCA FS',
   matches = [],
   players = [],
+  nextMatchConfig = null,
   onSaveLiveMatch,
   onClose
 }) {
@@ -53,19 +54,42 @@ export default function MatchTracker({
     return [...pending].sort((a, b) => (a.date || '').localeCompare(b.date || ''))[0];
   }, [playableMatches]);
 
+  const resolveMatchDateAndTime = (matchObj) => {
+    if (!matchObj) {
+      return {
+        date: nextMatchConfig?.date || '',
+        time: nextMatchConfig?.time || '10:30'
+      };
+    }
+    const matchesNextMatch =
+      nextMatchConfig &&
+      ((nextMatchConfig.round || '').trim().toLowerCase() === (matchObj.round || '').trim().toLowerCase() ||
+        (nextMatchConfig.opponent || '').trim().toUpperCase() === (matchObj.opponent || '').trim().toUpperCase());
+
+    return {
+      date: matchObj.date || (matchesNextMatch ? nextMatchConfig.date : '') || '',
+      time: matchObj.time || (matchesNextMatch ? nextMatchConfig.time : '') || '10:30'
+    };
+  };
+
+  const initialDateTime = resolveMatchDateAndTime(detectedMatch);
+
   const [selectedMatchId, setSelectedMatchId] = useState(detectedMatch?.id || '');
   const [rivalName, setRivalName] = useState(detectedMatch?.opponent || '');
   const [isHomeMatch, setIsHomeMatch] = useState(detectedMatch ? detectedMatch.isHome : true);
   const [matchRound, setMatchRound] = useState(detectedMatch?.round || 'Jornada 2');
-  const [matchDate, setMatchDate] = useState(detectedMatch?.date || '');
+  const [matchDate, setMatchDate] = useState(initialDateTime.date);
+  const [matchTime, setMatchTime] = useState(initialDateTime.time);
 
   useEffect(() => {
     if (detectedMatch && !selectedMatchId) {
+      const dt = resolveMatchDateAndTime(detectedMatch);
       setSelectedMatchId(detectedMatch.id);
       setRivalName(detectedMatch.opponent);
       setIsHomeMatch(detectedMatch.isHome);
       setMatchRound(detectedMatch.round);
-      setMatchDate(detectedMatch.date);
+      setMatchDate(dt.date);
+      setMatchTime(dt.time);
     }
   }, [detectedMatch, selectedMatchId]);
 
@@ -73,10 +97,12 @@ export default function MatchTracker({
     setSelectedMatchId(id);
     const found = playableMatches.find((m) => m.id === id);
     if (found) {
+      const dt = resolveMatchDateAndTime(found);
       setRivalName(found.opponent);
       setIsHomeMatch(found.isHome);
       setMatchRound(found.round);
-      setMatchDate(found.date);
+      setMatchDate(dt.date);
+      setMatchTime(dt.time);
     }
   };
 
@@ -439,7 +465,7 @@ export default function MatchTracker({
 
     return [
       `🏆 *ACTA DE PARTIDO - ${teamName}*`,
-      `📅 ${matchRound} (${formatDateES(matchDate)})`,
+      `📅 ${matchRound} (${formatDateES(matchDate)}${matchTime ? ` • ${matchTime} h` : ''})`,
       `${resultEmoji}: *${teamName} ${ownScore} - ${rivalScore} ${rivalName}*`,
       ``,
       scorers ? `⚽ *Goles:* ${scorers}` : `⚽ *Goles:* Sin goles`,
@@ -470,7 +496,8 @@ export default function MatchTracker({
       await onSaveLiveMatch({
         matchId: selectedMatchId,
         jornada: matchRound,
-        date: matchDate || new Date().toISOString().split('T')[0],
+        date: matchDate,
+        time: matchTime,
         rival: rivalName,
         isHome: isHomeMatch,
         homeScore: ownScore,
@@ -527,13 +554,13 @@ export default function MatchTracker({
               <div>
                 <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-400">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Partido detectado de tu calendario • {matchRound}</span>
+                  <span>Partido del calendario • {matchRound}</span>
                 </div>
                 <p className="text-sm font-black text-white mt-0.5">
                   {isHomeMatch ? `${teamName} vs ${rivalName}` : `${rivalName} vs ${teamName}`}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  {formatDateES(matchDate)} • {isHomeMatch ? 'Jugamos en Casa' : 'Jugamos Fuera'}
+                  {formatDateES(matchDate)} {matchTime ? `• ${matchTime} h` : ''} • {isHomeMatch ? 'Jugamos en Casa' : 'Jugamos Fuera'}
                 </p>
               </div>
 
@@ -548,6 +575,31 @@ export default function MatchTracker({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">
+                  Fecha del Partido
+                </label>
+                <input
+                  type="date"
+                  value={matchDate}
+                  onChange={(e) => setMatchDate(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">
+                  Hora del Partido
+                </label>
+                <input
+                  type="time"
+                  value={matchTime}
+                  onChange={(e) => setMatchTime(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                />
+              </div>
             </div>
           </div>
 
@@ -1133,7 +1185,9 @@ export default function MatchTracker({
       {phase === 'summary' && (
         <div className="space-y-4">
           <div className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 text-center space-y-2">
-            <span className="text-xs font-black uppercase text-emerald-400">Acta Final • {matchRound}</span>
+            <span className="text-xs font-black uppercase text-emerald-400">
+              Acta Final • {matchRound} {matchDate ? `• ${formatDateES(matchDate)}` : ''} {matchTime ? `(${matchTime} h)` : ''}
+            </span>
             <div className="flex items-center justify-center gap-4">
               <div className="flex-1 text-right font-black text-sm text-white">{teamName}</div>
               <div className="px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-3xl font-black text-white">
