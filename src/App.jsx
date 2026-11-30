@@ -4127,6 +4127,7 @@ yellowCards: 0,
             type="button"
             onClick={() => setViewMode(viewMode === "partido" ? "acumulado" : "partido")}
             className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-extrabold transition"
+         >
             {viewMode === "partido" ? "Ver Acumulado Temporada" : "Editar por Partido"}
           </button>
           <button
