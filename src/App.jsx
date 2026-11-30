@@ -1426,24 +1426,25 @@ export default function App() {
     }
   };
 
-  const handleDeleteMatchStatsDoc = (docId, label) => {
-    setConfirmDialog({
-      title: "Confirmar borrar",
-      message: `¿Seguro que quieres borrar las estadísticas de ${label}?`,
-      confirmLabel: "Sí, borrar",
-      onConfirm: async () => {
-        try {
-          await deleteDoc(doc(db, `${basePath}/match_stats`, docId));
-          showToast("Registro de estadísticas eliminado");
-        } catch (err) {
-          console.error(err);
-          showToast("Error al eliminar estadísticas", "error");
-        } finally {
-          setConfirmDialog(null);
-        }
+ const handleDeleteMatchStatsDoc = (docId, label) => {
+  setConfirmDialog({
+    title: "Confirmar borrar",
+    message: `¿Seguro que quieres borrar las estadísticas de ${label}?`,
+    confirmLabel: "Sí, borrar",
+    onConfirm: async () => {
+      try {
+        await deleteDoc(doc(db, `${basePath}/match_stats`, docId));
+        setMatchStatsList((prev) => prev.filter((item) => item.id !== docId));
+        showToast("Registro de estadísticas eliminado");
+      } catch (err) {
+        console.error(err);
+        showToast("Error al eliminar estadísticas", "error");
+      } finally {
+        setConfirmDialog(null);
       }
-    });
-  };
+    }
+  });
+};
 
   const sortedStandings = useMemo(() => {
     return [...standings]
@@ -1472,13 +1473,16 @@ export default function App() {
   }, [sortedStandings]);
 
   const sortedMatches = useMemo(() => {
-    return [...matches].sort((a, b) => {
-      const numA = parseInt((a.round || "").replace(/\D/g, ""), 10) || 0;
-      const numB = parseInt((b.round || "").replace(/\D/g, ""), 10) || 0;
-      if (numA !== numB) return numA - numB;
-      return (a.date || "").localeCompare(b.date || "");
-    });
-  }, [matches]);
+    const deletedSet = new Set(Array.isArray(teamConfig.deletedMatchIds) ? teamConfig.deletedMatchIds : []);
+    return [...matches]
+      .filter((m) => !deletedSet.has(m.id))
+      .sort((a, b) => {
+        const numA = parseInt((a.round || "").replace(/\D/g, ""), 10) || 0;
+        const numB = parseInt((b.round || "").replace(/\D/g, ""), 10) || 0;
+        if (numA !== numB) return numA - numB;
+        return (a.date || "").localeCompare(b.date || "");
+      });
+  }, [matches, teamConfig.deletedMatchIds]);
 
   const lastPlayedMatch = useMemo(() => {
     const played = sortedMatches.filter((m) => m.status === "played");
@@ -2070,7 +2074,7 @@ export default function App() {
     const link = document.createElement("a");
     const todayStr = new Date().toISOString().split("T")[0];
     link.href = url;
-    link.download = `Asistencia_Vikingos_Blanca_FS_${todayStr}.xls`;
+    link.setAttribute("download", `Asistencia_Vikingos_Blanca_FS_${todayStr}.xls`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -3937,6 +3941,7 @@ function MatchStatsPanel({
           assists: 0,
           saves: 0,
           missedPasses: 0,
+          secondsPlayed: 0
           yellowCards: 0,
           redCards: 0,
           notes: []
@@ -3945,6 +3950,7 @@ function MatchStatsPanel({
         current.assists += Number(ps.assists) || 0;
         current.saves += Number(ps.saves) || 0;
         current.missedPasses += Number(ps.missedPasses) || 0;
+        current.secondsPlayed += Number(ps.secondsPlayed) || 0;
         current.yellowCards += Number(ps.yellowCards) || 0;
         current.redCards += Number(ps.redCards) || 0;
         if (ps.note && ps.note.trim()) {
@@ -3962,6 +3968,7 @@ function MatchStatsPanel({
     { key: "assists", label: "Asistencias", badge: "👟" },
     { key: "saves", label: "Paradas", badge: "🧤" },
     { key: "missedPasses", label: "Pase fallado", badge: "❌" },
+    { key: "secondsPlayed", label: "Tiempo jugado", badge: "⏱️" }
     { key: "yellowCards", label: "T. Amarilla", badge: "🟨" },
     { key: "redCards", label: "T. Roja", badge: "🟥" }
   ];
@@ -4142,7 +4149,7 @@ function MatchStatsPanel({
                     <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
                       🧤 {p.saves}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                  <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
                       ❌ Pase {p.missedPasses}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-amber-700">
@@ -4151,8 +4158,10 @@ function MatchStatsPanel({
                     <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-rose-700">
                       🟥 {p.redCards}
                     </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-emerald-700">
+                      ⏱️ {Math.floor((p.secondsPlayed || 0) / 60)}m {String((p.secondsPlayed || 0) % 60).padStart(2, '0')}s
+                    </span>
                   </div>
-
                   {p.note && (
                     <p className="text-xs text-amber-900 bg-amber-100/80 border border-amber-200 px-2.5 py-1.5 rounded-xl">
                       📝 <strong>Nota:</strong> {p.note}
