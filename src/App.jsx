@@ -3932,6 +3932,7 @@ const handleDeleteMatchStatsDoc = (docId, label) => {
         missedPasses: 0,
         yellowCards: 0,
         redCards: 0,
+        secondsPlayed: 0,
         notes: []
       });
     });
