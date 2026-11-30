@@ -4333,6 +4333,7 @@ yellowCards: 0,
                   <th className="py-3 px-2 text-center">❌Pase</th>
                   <th className="py-3 px-2 text-center">🟨</th>
                   <th className="py-3 px-2 text-center">🟥</th>
+                  <th className="py-3 px-2 text-center">⏱️</th>
                   <th className="py-3 px-3">Notas</th>
                 </tr>
               </thead>
@@ -4348,6 +4349,9 @@ yellowCards: 0,
                     <td className="py-3 px-2 text-center font-bold">{t.missedPasses}</td>
                     <td className="py-3 px-2 text-center font-bold text-amber-700">{t.yellowCards}</td>
                     <td className="py-3 px-2 text-center font-bold text-rose-700">{t.redCards}</td>
+<td className="py-3 px-2 text-center font-bold text-emerald-700 whitespace-nowrap">
+                    {Math.floor((t.secondsPlayed || 0) / 60)}m {String((t.secondsPlayed || 0) % 60).padStart(2, "0")}s
+                  </td>
                     <td className="py-3 px-3 text-xs text-slate-600">
                       {t.notes.length > 0 ? t.notes.join(" • ") : <span className="text-slate-400">—</span>}
                     </td>
