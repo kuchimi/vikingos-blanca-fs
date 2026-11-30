@@ -3966,10 +3966,10 @@ yellowCards: 0,
   const STAT_FIELDS = [
     { key: "goals", label: "Goles", badge: "⚽" },
     { key: "assists", label: "Asistencias", badge: "👟" },
-    { key: "saves", label: "Paradas", badge: "🧤" },
-    {{ key: "missedPasses", label: "Pase fallado", badge: "❌" },
-{ key: "secondsPlayed", label: "Tiempo jugado", badge: "⏱️" },
-{ key: "yellowCards", label: "T. Amarilla", badge: "🟨" },
+{ key: "saves", label: "Paradas", badge: "🧤" },
+      { key: "missedPasses", label: "Pase fallado", badge: "❌" },
+      { key: "secondsPlayed", label: "Tiempo jugado", badge: "⏱️" },
+      { key: "yellowCards", label: "T. Amarilla", badge: "🟨" },
     { key: "redCards", label: "T. Roja", badge: "🟥" }
   ];
 
