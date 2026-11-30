@@ -3940,9 +3940,9 @@ function MatchStatsPanel({
           goals: 0,
           assists: 0,
           saves: 0,
-          missedPasses: 0,
-          secondsPlayed: 0
-          yellowCards: 0,
+         missedPasses: 0,
+secondsPlayed: 0,
+yellowCards: 0,
           redCards: 0,
           notes: []
         };
