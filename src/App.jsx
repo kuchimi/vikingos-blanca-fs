@@ -77,6 +77,7 @@ const INITIAL_TEAM_CONFIG = {
   backgroundImageUrl: "",
   coachPin: "blanca2026",
   familyPin: "Viking@s2026",
+  deletedMatchIds: [],
   nextMatch: {
     opponent: "C.D. VILLA DE FORTUNA",
     date: "2026-11-29",
@@ -103,30 +104,28 @@ const INITIAL_STANDINGS = [
 ];
 
 const INITIAL_MATCHES = [
-  // Jornada 1 ya disputada por VIKINGOS SONDOS BLANCA FS
-  { id: "m-1", round: "Jornada 1", opponent: "CIEZA F.S. \"B\"", date: "2026-11-21", gf: 9, gc: 3, isHome: true, status: "played", scorers: "" },
-  // Próximos partidos oficiales de VIKINGOS SONDOS BLANCA FS (Jornada 2 a Jornada 22)
-  { id: "m-2", round: "Jornada 2", opponent: "C.D. VILLA DE FORTUNA", date: "2026-11-29", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-3", round: "Jornada 3", opponent: "EL DULZE EL MIRADOR FS", date: "2026-12-06", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-4", round: "Jornada 4", opponent: "ESCUELA DEPORTIVA MUNICIPAL CARAVACA DE LA CRUZ", date: "2026-12-13", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-5", round: "Jornada 5", opponent: "PRENSASTOVE ARCHIVEL F. S.", date: "2026-12-20", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-6", round: "Jornada 6", opponent: "FACTOTUM BUSINESS COMPANY AT. DE CIEZA F.S.", date: "2027-01-10", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-7", round: "Jornada 7", opponent: "Descansa", date: "2027-01-17", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-8", round: "Jornada 8", opponent: "JAMÓN SUPREM ALCANTARILLA DEPORTIVO F.S. \"B\"", date: "2027-01-24", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-9", round: "Jornada 9", opponent: "C.D. SEVERO OCHOA", date: "2027-01-31", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-10", round: "Jornada 10", opponent: "EFS ÁGUILAS", date: "2027-02-04", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-11", round: "Jornada 11", opponent: "DMG FUTSAL LIBRILLA", date: "2027-02-07", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-12", round: "Jornada 12", opponent: "CIEZA F.S. \"B\"", date: "2027-02-14", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-13", round: "Jornada 13", opponent: "C.D. VILLA DE FORTUNA", date: "2027-02-21", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-14", round: "Jornada 14", opponent: "EL DULZE EL MIRADOR FS", date: "2027-02-28", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-15", round: "Jornada 15", opponent: "ESCUELA DEPORTIVA MUNICIPAL CARAVACA DE LA CRUZ", date: "2027-03-07", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-16", round: "Jornada 16", opponent: "PRENSASTOVE ARCHIVEL F. S.", date: "2027-03-14", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-17", round: "Jornada 17", opponent: "FACTOTUM BUSINESS COMPANY AT. DE CIEZA F.S.", date: "2027-03-21", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-18", round: "Jornada 18", opponent: "Descansa", date: "2027-04-04", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
-  { id: "m-19", round: "Jornada 19", opponent: "JAMÓN SUPREM ALCANTARILLA DEPORTIVO F.S. \"B\"", date: "2027-04-11", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-20", round: "Jornada 20", opponent: "C.D. SEVERO OCHOA", date: "2027-04-18", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-21", round: "Jornada 21", opponent: "EFS ÁGUILAS", date: "2027-05-02", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
-  { id: "m-22", round: "Jornada 22", opponent: "DMG FUTSAL LIBRILLA", date: "2027-05-09", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" }
+  { id: "m-1", round: "Jornada 1", opponent: "CIEZA F.S. \"B\"", date: "2026-11-21", time: "", gf: 9, gc: 3, isHome: true, status: "played", scorers: "" },
+  { id: "m-2", round: "Jornada 2", opponent: "C.D. VILLA DE FORTUNA", date: "2026-11-29", time: "10:00", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-3", round: "Jornada 3", opponent: "EL DULZE EL MIRADOR FS", date: "2026-12-06", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-4", round: "Jornada 4", opponent: "ESCUELA DEPORTIVA MUNICIPAL CARAVACA DE LA CRUZ", date: "2026-12-13", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-5", round: "Jornada 5", opponent: "PRENSASTOVE ARCHIVEL F. S.", date: "2026-12-20", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-6", round: "Jornada 6", opponent: "FACTOTUM BUSINESS COMPANY AT. DE CIEZA F.S.", date: "2027-01-10", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-7", round: "Jornada 7", opponent: "Descansa", date: "2027-01-17", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-8", round: "Jornada 8", opponent: "JAMÓN SUPREM ALCANTARILLA DEPORTIVO F.S. \"B\"", date: "2027-01-24", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-9", round: "Jornada 9", opponent: "C.D. SEVERO OCHOA", date: "2027-01-31", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-10", round: "Jornada 10", opponent: "EFS ÁGUILAS", date: "2027-02-04", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-11", round: "Jornada 11", opponent: "DMG FUTSAL LIBRILLA", date: "2027-02-07", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-12", round: "Jornada 12", opponent: "CIEZA F.S. \"B\"", date: "2027-02-14", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-13", round: "Jornada 13", opponent: "C.D. VILLA DE FORTUNA", date: "2027-02-21", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-14", round: "Jornada 14", opponent: "EL DULZE EL MIRADOR FS", date: "2027-02-28", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-15", round: "Jornada 15", opponent: "ESCUELA DEPORTIVA MUNICIPAL CARAVACA DE LA CRUZ", date: "2027-03-07", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-16", round: "Jornada 16", opponent: "PRENSASTOVE ARCHIVEL F. S.", date: "2027-03-14", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-17", round: "Jornada 17", opponent: "FACTOTUM BUSINESS COMPANY AT. DE CIEZA F.S.", date: "2027-03-21", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-18", round: "Jornada 18", opponent: "Descansa", date: "2027-04-04", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" },
+  { id: "m-19", round: "Jornada 19", opponent: "JAMÓN SUPREM ALCANTARILLA DEPORTIVO F.S. \"B\"", date: "2027-04-11", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-20", round: "Jornada 20", opponent: "C.D. SEVERO OCHOA", date: "2027-04-18", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-21", round: "Jornada 21", opponent: "EFS ÁGUILAS", date: "2027-05-02", time: "", gf: 0, gc: 0, isHome: false, status: "scheduled", scorers: "" },
+  { id: "m-22", round: "Jornada 22", opponent: "DMG FUTSAL LIBRILLA", date: "2027-05-09", time: "", gf: 0, gc: 0, isHome: true, status: "scheduled", scorers: "" }
 ];
 
 const GROUP_ROUND_1_RESULTS = [
@@ -171,35 +170,28 @@ function ClubCrest({ customLogoUrl, className = "w-12 h-12" }) {
       className={`${className} object-contain shrink-0 drop-shadow-sm`}
       aria-label="Escudo Blanca Fútbol Sala"
     >
-      {/* Corona Real */}
       <path d="M58 68 L44 38 L74 52 L100 26 L126 52 L156 38 L142 68 Z" fill="#E11D48" stroke="#D97706" strokeWidth="3" strokeLinejoin="round" />
       <path d="M58 68 C58 46, 142 46, 142 68 Z" fill="#DC2626" />
       <path d="M44 38 Q72 24 100 24 Q128 24 156 38" fill="none" stroke="#F59E0B" strokeWidth="3.5" strokeLinecap="round" />
       <circle cx="100" cy="14" r="5" fill="#FBBF24" stroke="#B45309" strokeWidth="1.5" />
       <line x1="100" y1="5" x2="100" y2="11" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" />
       <line x1="97" y1="8" x2="103" y2="8" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" />
-      {/* Base de la corona */}
       <rect x="57" y="65" width="86" height="12" rx="3" fill="#FBBF24" stroke="#B45309" strokeWidth="2" />
       <circle cx="72" cy="71" r="2.5" fill="#DC2626" />
       <circle cx="100" cy="71" r="2.5" fill="#10B981" />
       <circle cx="128" cy="71" r="2.5" fill="#DC2626" />
-      {/* Perlas superiores */}
       <circle cx="52" cy="34" r="2.5" fill="#F8FAFC" />
       <circle cx="66" cy="29" r="2.5" fill="#F8FAFC" />
       <circle cx="82" cy="25" r="2.5" fill="#F8FAFC" />
       <circle cx="118" cy="25" r="2.5" fill="#F8FAFC" />
       <circle cx="134" cy="29" r="2.5" fill="#F8FAFC" />
       <circle cx="148" cy="34" r="2.5" fill="#F8FAFC" />
-
-      {/* Blason / Escudo exterior */}
       <path
         d="M46 78 H154 V145 C154 182 128 205 100 212 C72 205 46 182 46 145 Z"
         fill="#E2E8F0"
         stroke="#1E293B"
         strokeWidth="3.5"
       />
-
-      {/* Castillo de Blanca (Rojo teja) */}
       <g fill="#C2410C" stroke="#7C2D12" strokeWidth="1.5">
         <rect x="64" y="112" width="18" height="62" />
         <rect x="64" y="106" width="4" height="6" />
@@ -215,18 +207,12 @@ function ClubCrest({ customLogoUrl, className = "w-12 h-12" }) {
         <rect x="102" y="87" width="6" height="7" />
         <rect x="111" y="87" width="6" height="7" />
       </g>
-
-      {/* Puerta blanca y Cruz de Santiago */}
       <path d="M91 174 V154 C91 148 109 148 109 154 V174 Z" fill="#FFFFFF" stroke="#7C2D12" strokeWidth="1.5" />
       <path d="M100 151 V169 M94 157 H106" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" />
-
-      {/* Roca Negra Inferior */}
       <path
         d="M52 176 Q75 166 100 173 Q125 166 148 176 C142 195 122 206 100 210 C78 206 58 195 52 176 Z"
         fill="#0F172A"
       />
-
-      {/* Silueta Futbolista y Balón */}
       <circle cx="100" cy="107" r="6.5" fill="#0F172A" />
       <path
         d="M94 114 L106 114 L126 103 L129 107 L109 122 L106 138 L116 158 L113 175 L106 175 L107 159 L97 145 L83 156 L72 146 L76 141 L84 148 L92 135 L91 122 L73 135 L69 131 Z"
@@ -986,24 +972,20 @@ const INITIAL_PHOTOS = [
 // 3. COMPONENTE PRINCIPAL DE LA APLICACIÓN
 // ==========================================
 export default function App() {
-  // Estados de autenticación y sincronización
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState(null);
 
-  // Control de acceso privado a la web (para padres / compañero)
   const [siteUnlocked, setSiteUnlocked] = useState(false);
   const [sitePinInput, setSitePinInput] = useState("");
   const [sitePinError, setSitePinError] = useState("");
 
-  // Modo de vista: bloqueado en Vista Afición por defecto
   const [coachMode, setCoachMode] = useState(false);
   const [showCoachPinModal, setShowCoachPinModal] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState("");
   const [activeTab, setActiveTab] = useState("inicio");
 
-  // Estados de datos en tiempo real desde Firestore
   const [teamConfig, setTeamConfig] = useState(INITIAL_TEAM_CONFIG);
   const [standings, setStandings] = useState(INITIAL_STANDINGS);
   const [matches, setMatches] = useState(INITIAL_MATCHES);
@@ -1013,13 +995,11 @@ export default function App() {
   const [attendanceSessions, setAttendanceSessions] = useState([]);
   const [matchStatsList, setMatchStatsList] = useState([]);
 
-  // Estados de control de asistencia (solo entrenador)
   const [attendanceDate, setAttendanceDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [attendanceType, setAttendanceType] = useState("Entrenamiento");
   const [attendanceNotes, setAttendanceNotes] = useState("");
   const [attendanceRecords, setAttendanceRecords] = useState({});
 
-  // Estados de modales y notificaciones
   const [toast, setToast] = useState(null);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
@@ -1072,7 +1052,6 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Permitir abrir el acceso de entrenador mediante parámetro de URL (?admin=1) o atajo de teclado (Ctrl+E)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("admin") === "1" || window.location.hash === "#admin") {
@@ -1106,14 +1085,17 @@ export default function App() {
     if (!user) return;
 
     const basePath = `artifacts/${appId}/public/data`;
+    let latestDeletedMatchIds = new Set();
+    let matchesInitializedOnce = false;
 
-    // 5.1 Configuración del equipo
     const configRef = doc(db, `${basePath}/team_config`, "main");
     const unsubConfig = onSnapshot(
       configRef,
       (snap) => {
         if (snap.exists()) {
           const data = snap.data();
+          const deletedArr = Array.isArray(data.deletedMatchIds) ? data.deletedMatchIds : [];
+          latestDeletedMatchIds = new Set(deletedArr);
           const updates = {};
           if (data.coachPin === "Chapi2026" || !data.coachPin) {
             updates.coachPin = "blanca2026";
@@ -1124,7 +1106,12 @@ export default function App() {
           if (Object.keys(updates).length > 0) {
             setDoc(configRef, updates, { merge: true }).catch(console.error);
           }
-          setTeamConfig((prev) => ({ ...prev, ...data, ...updates }));
+          setTeamConfig((prev) => ({
+            ...prev,
+            ...data,
+            ...updates,
+            deletedMatchIds: deletedArr
+          }));
         } else {
           setDoc(configRef, INITIAL_TEAM_CONFIG).catch(console.error);
         }
@@ -1132,7 +1119,6 @@ export default function App() {
       (err) => console.error("Error leyendo configuración:", err)
     );
 
-    // 5.2 Clasificación
     const standingsRef = collection(db, `${basePath}/standings`);
     const unsubStandings = onSnapshot(
       standingsRef,
@@ -1148,14 +1134,14 @@ export default function App() {
       (err) => console.error("Error leyendo clasificación:", err)
     );
 
-    // 5.3 Partidos y Resultados (completa automáticamente hasta las 22 jornadas)
     const matchesRef = collection(db, `${basePath}/matches`);
     const unsubMatches = onSnapshot(
       matchesRef,
       (snap) => {
         const currentList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-        if (snap.empty) {
+        if (snap.empty && !matchesInitializedOnce && latestDeletedMatchIds.size === 0) {
+          matchesInitializedOnce = true;
           INITIAL_MATCHES.forEach((m) => {
             setDoc(doc(matchesRef, m.id), m).catch(console.error);
           });
@@ -1163,30 +1149,12 @@ export default function App() {
           return;
         }
 
-        const existingIds = new Set(currentList.map((m) => m.id));
-        const existingRounds = new Set(
-          currentList.map((m) => (m.round || "").trim().toLowerCase())
-        );
-
-        const missingMatches = INITIAL_MATCHES.filter(
-          (m) =>
-            !existingIds.has(m.id) &&
-            !existingRounds.has((m.round || "").trim().toLowerCase())
-        );
-
-        if (missingMatches.length > 0) {
-          missingMatches.forEach((m) => {
-            setDoc(doc(matchesRef, m.id), m, { merge: true }).catch(console.error);
-          });
-          setMatches([...currentList, ...missingMatches]);
-        } else {
-          setMatches(currentList);
-        }
+        matchesInitializedOnce = true;
+        setMatches(currentList);
       },
       (err) => console.error("Error leyendo partidos:", err)
     );
 
-    // 5.4 Plantilla
     const playersRef = collection(db, `${basePath}/players`);
     const unsubPlayers = onSnapshot(
       playersRef,
@@ -1202,7 +1170,6 @@ export default function App() {
       (err) => console.error("Error leyendo plantilla:", err)
     );
 
-    // 5.5 Galería de Fotos
     const photosRef = collection(db, `${basePath}/photos`);
     const unsubPhotos = onSnapshot(
       photosRef,
@@ -1218,7 +1185,6 @@ export default function App() {
       (err) => console.error("Error leyendo fotos:", err)
     );
 
-    // 5.6 Registro de Asistencia (Solo accesible en Modo Entrenador)
     const attendanceRef = collection(db, `${basePath}/attendance`);
     const unsubAttendance = onSnapshot(
       attendanceRef,
@@ -1228,7 +1194,6 @@ export default function App() {
       (err) => console.error("Error leyendo asistencia:", err)
     );
 
-    // 5.7 Resultados de los rivales del grupo (Solo visibles para el entrenador)
     const rivalResultsRef = collection(db, `${basePath}/rival_results`);
     const unsubRivalResults = onSnapshot(
       rivalResultsRef,
@@ -1252,7 +1217,6 @@ export default function App() {
       (err) => console.error("Error leyendo resultados de rivales:", err)
     );
 
-    // 5.8 Estadísticas Privadas de Partidos (Solo visible en Modo Entrenador)
     const matchStatsRef = collection(db, `${basePath}/match_stats`);
     const unsubMatchStats = onSnapshot(
       matchStatsRef,
@@ -1368,6 +1332,7 @@ export default function App() {
           round: actaFinal.jornada || targetMatch?.round || "Jornada",
           opponent: actaFinal.rival,
           date: actaFinal.date || targetMatch?.date || new Date().toISOString().split("T")[0],
+          time: actaFinal.time !== undefined ? actaFinal.time : (targetMatch?.time || ""),
           isHome: actaFinal.isHome,
           status: "played",
           gf: Number(actaFinal.homeScore),
@@ -1381,6 +1346,7 @@ export default function App() {
           round: actaFinal.jornada || "Amistoso",
           opponent: actaFinal.rival,
           date: actaFinal.date || new Date().toISOString().split("T")[0],
+          time: actaFinal.time || "",
           isHome: actaFinal.isHome,
           status: "played",
           gf: Number(actaFinal.homeScore),
@@ -1424,6 +1390,7 @@ export default function App() {
         matchId: actaFinal.matchId || null,
         round: actaFinal.jornada || "Jornada",
         date: actaFinal.date || new Date().toISOString().split("T")[0],
+        time: actaFinal.time || "",
         opponent: actaFinal.rival || "Rival",
         isHome: Boolean(actaFinal.isHome),
         gf: Number(actaFinal.homeScore) || 0,
@@ -1461,8 +1428,9 @@ export default function App() {
 
   const handleDeleteMatchStatsDoc = (docId, label) => {
     setConfirmDialog({
-      title: "Eliminar estadísticas del partido",
-      message: `¿Quieres borrar el registro de estadísticas de ${label}?`,
+      title: "Confirmar borrar",
+      message: `¿Seguro que quieres borrar las estadísticas de ${label}?`,
+      confirmLabel: "Sí, borrar",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/match_stats`, docId));
@@ -1551,7 +1519,6 @@ export default function App() {
     });
   }, [rivalResults]);
 
-  // Sincronizar formulario de asistencia cuando cambia la fecha o las sesiones guardadas
   useEffect(() => {
     const existing = attendanceSessions.find(
       (s) => s.date === attendanceDate && s.type === attendanceType
@@ -1569,7 +1536,6 @@ export default function App() {
     }
   }, [attendanceDate, attendanceType, attendanceSessions, players]);
 
-  // Estadísticas acumuladas de asistencia por jugador
   const playerAttendanceStats = useMemo(() => {
     const stats = {};
     players.forEach((p) => {
@@ -1654,6 +1620,22 @@ export default function App() {
           await updateDoc(doc(db, `${basePath}/standings`, ownTeam.id), { name: updatedConfig.teamName });
         }
       }
+      if (updatedConfig.nextMatch) {
+        const nm = updatedConfig.nextMatch;
+        const matchingCal = matches.find(
+          (m) =>
+            (m.round || "").trim().toLowerCase() === (nm.round || "").trim().toLowerCase() ||
+            (m.opponent || "").trim().toUpperCase() === (nm.opponent || "").trim().toUpperCase()
+        );
+        if (matchingCal) {
+          await updateDoc(doc(db, `${basePath}/matches`, matchingCal.id), {
+            date: nm.date || matchingCal.date,
+            time: nm.time !== undefined ? nm.time : (matchingCal.time || ""),
+            opponent: nm.opponent || matchingCal.opponent,
+            isHome: nm.isHome !== undefined ? nm.isHome : matchingCal.isHome
+          });
+        }
+      }
       setShowTeamSettingsModal(false);
       setShowNextMatchModal(false);
       showToast("Configuración guardada correctamente");
@@ -1731,19 +1713,41 @@ export default function App() {
     }
   };
 
-  const handleDeleteMatch = (matchId) => {
+  const handleDeleteMatch = (matchItem) => {
+    const targetId = typeof matchItem === "string" ? matchItem : matchItem?.id;
+    const label =
+      typeof matchItem === "object" && matchItem
+        ? `${matchItem.round || "Partido"} vs ${matchItem.opponent || ""}`
+        : "este partido";
+
+    if (!targetId) return;
+
     setConfirmDialog({
-      title: "Eliminar partido",
-      message: "¿Seguro que quieres eliminar este partido del calendario?",
+      title: "Confirmar borrar",
+      message: `¿Seguro que quieres borrar ${label}? El partido desaparecerá del calendario y se actualizará la clasificación.`,
+      confirmLabel: "Sí, borrar partido",
       onConfirm: async () => {
         try {
-          await deleteDoc(doc(db, `${basePath}/matches`, matchId));
-          const remainingMatches = matches.filter((m) => m.id !== matchId);
+          const prevDeleted = Array.isArray(teamConfig.deletedMatchIds)
+            ? teamConfig.deletedMatchIds
+            : [];
+          const nextDeleted = Array.from(new Set([...prevDeleted, targetId]));
+
+          await setDoc(
+            doc(db, `${basePath}/team_config`, "main"),
+            { deletedMatchIds: nextDeleted },
+            { merge: true }
+          );
+
+          await deleteDoc(doc(db, `${basePath}/matches`, targetId));
+
+          const remainingMatches = matches.filter((m) => m.id !== targetId);
+          setMatches(remainingMatches);
           await syncStandingsFromAllResults(remainingMatches, rivalResults);
-          showToast("Partido eliminado y clasificación recalculada");
+          showToast("Partido borrado correctamente");
         } catch (err) {
           console.error(err);
-          showToast("Error al eliminar partido", "error");
+          showToast("Error al borrar el partido", "error");
         } finally {
           setConfirmDialog(null);
         }
@@ -1771,8 +1775,9 @@ export default function App() {
 
   const handleDeleteStandingTeam = (team) => {
     setConfirmDialog({
-      title: "Eliminar equipo de la tabla",
+      title: "Confirmar borrar",
       message: `¿Quieres quitar a ${team.name} de la clasificación?`,
+      confirmLabel: "Sí, eliminar",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/standings`, team.id));
@@ -1817,8 +1822,9 @@ export default function App() {
 
   const handleDeletePlayer = (player) => {
     setConfirmDialog({
-      title: "Eliminar jugador",
+      title: "Confirmar borrar",
       message: `¿Seguro que quieres dar de baja a ${player.name} (#${player.number})?`,
+      confirmLabel: "Sí, eliminar",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/players`, player.id));
@@ -1853,8 +1859,9 @@ export default function App() {
 
   const handleDeletePhoto = (photo) => {
     setConfirmDialog({
-      title: "Borrar foto",
+      title: "Confirmar borrar",
       message: `¿Quieres eliminar la foto "${photo.title}" de la galería?`,
+      confirmLabel: "Sí, borrar foto",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/photos`, photo.id));
@@ -1904,8 +1911,9 @@ export default function App() {
 
   const handleDeleteAttendanceSession = (session) => {
     setConfirmDialog({
-      title: "Eliminar registro de asistencia",
+      title: "Confirmar borrar",
       message: `¿Quieres borrar el pase de lista del ${formatDateES(session.date)} (${session.type})?`,
+      confirmLabel: "Sí, borrar",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/attendance`, session.id));
@@ -1944,8 +1952,9 @@ export default function App() {
 
   const handleDeleteRivalResult = (item) => {
     setConfirmDialog({
-      title: "Eliminar resultado de rivales",
+      title: "Confirmar borrar",
       message: `¿Quieres borrar el partido ${item.home} vs ${item.away} (${item.round || 'Liga'})?`,
+      confirmLabel: "Sí, borrar",
       onConfirm: async () => {
         try {
           await deleteDoc(doc(db, `${basePath}/rival_results`, item.id));
@@ -1962,7 +1971,6 @@ export default function App() {
     });
   };
 
-  // Exportar el historial completo de asistencia a archivo Excel (.xls)
   const handleExportAttendanceExcel = () => {
     if (sortedAttendanceSessions.length === 0) {
       showToast("No hay sesiones guardadas para exportar", "error");
@@ -2133,7 +2141,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans relative">
-      {/* Capa fija de foto de fondo personalizada */}
       {teamConfig.backgroundImageUrl && (
         <div className="fixed inset-0 z-0 pointer-events-none">
           <img
@@ -2145,7 +2152,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Notificación Toast flotante */}
       {toast && (
         <div className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-white font-medium transition-all transform animate-bounce ${
           toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
@@ -2155,7 +2161,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Diálogo de Confirmación Personalizado */}
       {confirmDialog && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
@@ -2163,28 +2168,26 @@ export default function App() {
             <p className="text-slate-600 text-sm mb-6">{confirmDialog.message}</p>
             <div className="flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setConfirmDialog(null)}
                 className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition"
               >
                 Cancelar
               </button>
               <button
+                type="button"
                 onClick={confirmDialog.onConfirm}
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium transition shadow-sm"
               >
-                Sí, eliminar
+                {confirmDialog.confirmLabel || "Sí, confirmar"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ==========================================
-          CABECERA PRINCIPAL Y NAVEGACIÓN
-          ========================================== */}
       <header className="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Fila superior: Escudo, Nombre Equipo y Acceso Discreto de Entrenador */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-4">
             <div className="flex items-center gap-3.5">
               <div
@@ -2220,7 +2223,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Solo visible cuando tú ya has iniciado sesión como entrenador */}
             {coachMode && (
               <div className="flex items-center gap-3 self-start sm:self-auto">
                 <button
@@ -2234,7 +2236,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Barra de Navegación por Pestañas */}
           <nav className="flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 pb-0 -mb-px">
             {[
               { id: 'inicio', label: 'Resumen / Inicio', icon: LayoutDashboard },
@@ -2269,9 +2270,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* ==========================================
-          CONTENIDO PRINCIPAL SEGÚN PESTAÑA
-          ========================================== */}
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {syncError && (
           <div className="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
@@ -2280,13 +2278,11 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 1: RESUMEN / INICIO
-            ------------------------------------------ */}
         {coachMode && activeTab === 'directo' && (
           <MatchTracker
             teamName={teamConfig.teamName}
             matches={sortedMatches}
+            nextMatchConfig={teamConfig.nextMatch}
             players={sortedPlayers}
             onSaveLiveMatch={handleSaveLiveMatchToPortal}
             onClose={() => setActiveTab('inicio')}
@@ -2298,6 +2294,7 @@ export default function App() {
             teamName={teamConfig.teamName}
             players={sortedPlayers}
             matches={sortedMatches}
+            nextMatchConfig={teamConfig.nextMatch}
             matchStatsList={matchStatsList}
             onSaveMatchStats={handleSaveMatchStatsDoc}
             onDeleteMatchStats={handleDeleteMatchStatsDoc}
@@ -2306,9 +2303,7 @@ export default function App() {
 
         {activeTab === 'inicio' && (
           <div className="space-y-6">
-            {/* Fila Superior: Próximo Partido + Último Resultado */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Tarjeta Próximo Partido */}
               <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-700/80 relative overflow-hidden">
                 <div className="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
                 <div className="flex items-center justify-between mb-4">
@@ -2396,7 +2391,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Tarjeta Último Resultado Disputado */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -2471,7 +2465,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Racha de últimos 5 partidos */}
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500">Racha reciente:</span>
                   <div className="flex items-center gap-1.5">
@@ -2489,9 +2482,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Fila Media: Mini-Clasificación + Estadísticas Rápidas */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Tarjeta Posición en Tabla */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -2550,7 +2541,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Vista Previa de Galería */}
               <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-bold text-slate-900 flex items-center gap-2">
@@ -2629,9 +2619,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 2: RESULTADOS Y PARTIDOS
-            ------------------------------------------ */}
         {activeTab === 'resultados' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
@@ -2711,6 +2698,7 @@ export default function App() {
                         </span>
                         <span className={hasBg ? 'text-slate-200 font-medium' : 'text-slate-500 font-medium'}>
                           {formatDateES(m.date)}
+                          {m.time ? ` • ${m.time} h` : ''}
                         </span>
                       </div>
 
@@ -2754,11 +2742,12 @@ export default function App() {
                               </>
                             )}
                             <button
+                              type="button"
                               onClick={() => {
                                 setEditingMatch(m);
                                 setShowMatchModal(true);
                               }}
-                              title="Editar resultado o fecha"
+                              title="Editar resultado, fecha u hora"
                               className={`p-1.5 rounded-lg transition ${
                                 hasBg
                                   ? 'text-white/80 hover:text-white hover:bg-white/15'
@@ -2768,8 +2757,9 @@ export default function App() {
                               <Edit3 className="w-4 h-4" />
                             </button>
                             <button
-                              onClick={() => handleDeleteMatch(m.id)}
-                              title="Eliminar partido"
+                              type="button"
+                              onClick={() => handleDeleteMatch(m)}
+                              title="Borrar partido"
                               className={`p-1.5 rounded-lg transition ${
                                 hasBg
                                   ? 'text-white/80 hover:text-rose-300 hover:bg-white/15'
@@ -2991,9 +2981,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 3: CLASIFICACIÓN
-            ------------------------------------------ */}
         {activeTab === 'clasificacion' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
@@ -3130,9 +3117,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 4: GALERÍA DE FOTOS
-            ------------------------------------------ */}
         {activeTab === 'galeria' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
@@ -3214,9 +3198,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 5: PLANTILLA (JUGADORES)
-            ------------------------------------------ */}
         {activeTab === 'plantilla' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
@@ -3278,7 +3259,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Contadores de Goles y Asistencias */}
                   <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
                     <div className="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
                       <span className="text-[11px] font-bold uppercase text-slate-400 block">Goles</span>
@@ -3332,9 +3312,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ------------------------------------------
-            PESTAÑA 6: CONTROL DE ASISTENCIA (SOLO PANEL ENTRENADOR)
-            ------------------------------------------ */}
         {coachMode && activeTab === 'asistencia' && (
           <div className="space-y-6">
             <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -3598,14 +3575,9 @@ export default function App() {
         )}
       </main>
 
-      {/* Pie de página */}
       <footer className="relative z-10 bg-white/95 backdrop-blur-sm border-t border-slate-200 py-5 text-center text-xs text-slate-500">
         <p>{teamConfig.clubName || 'Blanca Fútbol Sala'} — {teamConfig.teamName} • Portal Oficial de Gestión Deportiva ({teamConfig.season})</p>
       </footer>
-
-      {/* ==========================================
-          7. MODALES DE EDICIÓN Y FORMULARIOS
-          ========================================== */}
 
       {showTeamSettingsModal && (
         <TeamSettingsModal
@@ -3796,6 +3768,7 @@ function MatchStatsPanel({
   teamName,
   players,
   matches,
+  nextMatchConfig,
   matchStatsList,
   onSaveMatchStats,
   onDeleteMatchStats
@@ -3827,41 +3800,78 @@ function MatchStatsPanel({
   };
 
   const [selectedDocId, setSelectedDocId] = useState(sortedDocs[0]?.id || "new");
-  const [round, setRound] = useState(sortedDocs[0]?.round || "Jornada 2");
-  const [date, setDate] = useState(sortedDocs[0]?.date || new Date().toISOString().split("T")[0]);
-  const [opponent, setOpponent] = useState(sortedDocs[0]?.opponent || "");
-  const [isHome, setIsHome] = useState(sortedDocs[0]?.isHome ?? true);
+  const [round, setRound] = useState(sortedDocs[0]?.round || nextMatchConfig?.round || "Jornada 2");
+  const [date, setDate] = useState(sortedDocs[0]?.date || nextMatchConfig?.date || "");
+  const [time, setTime] = useState(sortedDocs[0]?.time || nextMatchConfig?.time || "");
+  const [opponent, setOpponent] = useState(sortedDocs[0]?.opponent || nextMatchConfig?.opponent || "");
+  const [isHome, setIsHome] = useState(sortedDocs[0]?.isHome ?? (nextMatchConfig?.isHome ?? true));
   const [gf, setGf] = useState(sortedDocs[0]?.gf ?? 0);
   const [gc, setGc] = useState(sortedDocs[0]?.gc ?? 0);
   const [rows, setRows] = useState(() => buildInitialPlayerStats(sortedDocs[0]?.playerStats));
   const [activePlayerId, setActivePlayerId] = useState(null);
   const [viewMode, setViewMode] = useState("partido");
 
-  useEffect(() => {
-    if (selectedDocId === "new") return;
-    const target = sortedDocs.find((d) => d.id === selectedDocId) || sortedDocs[0];
+  const handleSelectStatsDoc = (nextId) => {
+    setSelectedDocId(nextId);
+    if (nextId === "new") {
+      handleStartNewMatchStats();
+      return;
+    }
+    const target = sortedDocs.find((d) => d.id === nextId);
     if (target) {
-      setSelectedDocId(target.id);
       setRound(target.round || "Jornada");
-      setDate(target.date || new Date().toISOString().split("T")[0]);
+      setDate(target.date || "");
+      setTime(target.time || "");
       setOpponent(target.opponent || "");
       setIsHome(Boolean(target.isHome));
       setGf(Number(target.gf) || 0);
       setGc(Number(target.gc) || 0);
       setRows(buildInitialPlayerStats(target.playerStats));
-    } else if (sortedDocs.length === 0) {
+    }
+  };
+
+  useEffect(() => {
+    if (selectedDocId === "new") return;
+    const target = sortedDocs.find((d) => d.id === selectedDocId);
+    if (target) {
+      setRound(target.round || "Jornada");
+      setDate(target.date || "");
+      setTime(target.time || "");
+      setOpponent(target.opponent || "");
+      setIsHome(Boolean(target.isHome));
+      setGf(Number(target.gf) || 0);
+      setGc(Number(target.gc) || 0);
+      setRows(buildInitialPlayerStats(target.playerStats));
+    } else if (sortedDocs.length > 0) {
+      const first = sortedDocs[0];
+      setSelectedDocId(first.id);
+      setRound(first.round || "Jornada");
+      setDate(first.date || "");
+      setTime(first.time || "");
+      setOpponent(first.opponent || "");
+      setIsHome(Boolean(first.isHome));
+      setGf(Number(first.gf) || 0);
+      setGc(Number(first.gc) || 0);
+      setRows(buildInitialPlayerStats(first.playerStats));
+    } else {
       setSelectedDocId("new");
       setRows(buildInitialPlayerStats([]));
     }
-  }, [sortedDocs, selectedDocId, players]);
+  }, [sortedDocs, players]);
 
   const handleStartNewMatchStats = () => {
     const nextPending = matches.find((m) => m.status !== "played" && (m.opponent || "").toUpperCase() !== "DESCANSA");
+    const useNextConfig =
+      nextMatchConfig &&
+      (!nextPending ||
+        (nextMatchConfig.round || "").trim().toLowerCase() === (nextPending.round || "").trim().toLowerCase());
+
     setSelectedDocId("new");
-    setRound(nextPending?.round || "Jornada");
-    setDate(nextPending?.date || new Date().toISOString().split("T")[0]);
-    setOpponent(nextPending?.opponent || "");
-    setIsHome(nextPending ? Boolean(nextPending.isHome) : true);
+    setRound((useNextConfig && nextMatchConfig.round) || nextPending?.round || "Jornada");
+    setDate((useNextConfig && nextMatchConfig.date) || nextPending?.date || "");
+    setTime((nextPending?.time) || (useNextConfig && nextMatchConfig.time) || "");
+    setOpponent((useNextConfig && nextMatchConfig.opponent) || nextPending?.opponent || "");
+    setIsHome(useNextConfig ? Boolean(nextMatchConfig.isHome) : (nextPending ? Boolean(nextPending.isHome) : true));
     setGf(0);
     setGc(0);
     setRows(buildInitialPlayerStats([]));
@@ -3885,6 +3895,7 @@ function MatchStatsPanel({
     const payload = {
       round: round.trim() || "Jornada",
       date,
+      time: time || "",
       opponent: opponent.trim() || "Rival",
       isHome,
       gf: Number(gf) || 0,
@@ -3997,13 +4008,13 @@ function MatchStatsPanel({
               </label>
               <select
                 value={selectedDocId}
-                onChange={(e) => setSelectedDocId(e.target.value)}
+                onChange={(e) => handleSelectStatsDoc(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="new">+ Nuevo registro de partido</option>
                 {sortedDocs.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.round} • {d.opponent} ({d.gf}-{d.gc}) • {formatDateES(d.date)}
+                    {d.round} • {d.opponent} ({d.gf}-{d.gc}) • {formatDateES(d.date)}{d.time ? ` ${d.time}` : ''}
                   </option>
                 ))}
               </select>
@@ -4023,7 +4034,7 @@ function MatchStatsPanel({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada</label>
               <input
@@ -4039,6 +4050,15 @@ function MatchStatsPanel({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Hora</label>
+              <input
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
               />
             </div>
@@ -4608,9 +4628,10 @@ function NextMatchModal({ config, onClose, onSave }) {
 }
 
 function MatchFormModal({ match, teamName, onClose, onSave }) {
-  const [round, setRound] = useState(match?.round || 'Jornada 2');
+  const [round, setRound] = useState(match?.round || '');
   const [opponent, setOpponent] = useState(match?.opponent || '');
-  const [date, setDate] = useState(match?.date || new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(match?.date || '');
+  const [time, setTime] = useState(match?.time || '');
   const [isHome, setIsHome] = useState(match?.isHome ?? true);
   const [status, setStatus] = useState(match?.status || 'played');
   const [gf, setGf] = useState(match?.gf ?? 0);
@@ -4643,7 +4664,18 @@ function MatchFormModal({ match, teamName, onClose, onSave }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave(
-      { round, opponent, date, isHome, status, gf: Number(gf), gc: Number(gc), scorers, bgImageUrl },
+      {
+        round: round.trim() || 'Jornada',
+        opponent,
+        date,
+        time: time || '',
+        isHome,
+        status,
+        gf: Number(gf),
+        gc: Number(gc),
+        scorers,
+        bgImageUrl
+      },
       status === 'played' && syncStandings
     );
   };
@@ -4659,7 +4691,7 @@ function MatchFormModal({ match, teamName, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada / Torneo</label>
               <input
@@ -4678,6 +4710,15 @@ function MatchFormModal({ match, teamName, onClose, onSave }) {
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Hora (Ej: 10:30)</label>
+              <input
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
