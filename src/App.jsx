@@ -4096,10 +4096,9 @@ yellowCards: 0,
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  ];
-
+  
 
   return (
     <div className="space-y-6">
