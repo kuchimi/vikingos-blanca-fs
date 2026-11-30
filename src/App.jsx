@@ -2167,4 +2167,867 @@ export default function App() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2 rounded-xl text-slate-60
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmDialog.onConfirm}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium transition shadow-sm"
+              >
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================
+          CABECERA PRINCIPAL Y NAVEGACIÓN
+          ========================================== */}
+      <header className="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Fila superior: Escudo, Nombre Equipo y Acceso Discreto de Entrenador */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-4">
+            <div className="flex items-center gap-3.5">
+              <div
+                onDoubleClick={() => {
+                  if (!coachMode) {
+                    setPinInput("");
+                    setPinError("");
+                    setShowCoachPinModal(true);
+                  }
+                }}
+                className="w-14 h-14 rounded-2xl bg-white/95 p-1 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-slate-700 shrink-0 select-none"
+              >
+                <ClubCrest customLogoUrl={teamConfig.customLogoUrl} className="w-12 h-12" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                    {teamConfig.teamName}
+                  </h1>
+                  {coachMode && (
+                    <button
+                      onClick={() => setShowTeamSettingsModal(true)}
+                      title="Editar datos del club y del equipo"
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 transition"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs sm:text-sm text-emerald-400 font-medium">
+                  {teamConfig.clubName || 'Blanca Fútbol Sala'} • {teamConfig.category} ({teamConfig.season})
+                </p>
+              </div>
+            </div>
+
+            {/* Solo visible cuando tú ya has iniciado sesión como entrenador */}
+            {coachMode && (
+              <div className="flex items-center gap-3 self-start sm:self-auto">
+                <button
+                  onClick={handleToggleCoachMode}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 ring-2 ring-emerald-400/50"
+                >
+                  <Unlock className="w-4 h-4" />
+                  <span>Salir del Panel Entrenador</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Barra de Navegación por Pestañas */}
+          <nav className="flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 pb-0 -mb-px">
+            {[
+              { id: 'inicio', label: 'Resumen / Inicio', icon: LayoutDashboard },
+              { id: 'resultados', label: 'Resultados y Partidos', icon: Calendar },
+              { id: 'clasificacion', label: 'Clasificación', icon: Trophy },
+              { id: 'galeria', label: 'Galería de Fotos', icon: Camera },
+              { id: 'plantilla', label: 'Plantilla', icon: Users },
+              ...(coachMode ? [
+                { id: 'asistencia', label: 'Asistencia (Privado)', icon: ClipboardCheck },
+                { id: 'estadisticas', label: 'Estadísticas (Privado)', icon: StickyNote },
+                { id: 'directo', label: 'Partido en Directo', icon: Clock }
+              ] : [])
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+                    isActive
+                      ? 'border-emerald-400 text-emerald-400 bg-slate-800/50 rounded-t-lg'
+                      : 'border-transparent text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-t-lg'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* ==========================================
+          CONTENIDO PRINCIPAL SEGÚN PESTAÑA
+          ========================================== */}
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {syncError && (
+          <div className="mb-6 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{syncError}</span>
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 1: RESUMEN / INICIO
+            ------------------------------------------ */}
+        {coachMode && activeTab === 'directo' && (
+          <MatchTracker
+            teamName={teamConfig.teamName}
+            matches={sortedMatches}
+            players={sortedPlayers}
+            onSaveLiveMatch={handleSaveLiveMatchToPortal}
+            onClose={() => setActiveTab('inicio')}
+          />
+        )}
+
+        {coachMode && activeTab === 'estadisticas' && (
+          <MatchStatsPanel
+            teamName={teamConfig.teamName}
+            players={sortedPlayers}
+            matches={sortedMatches}
+            matchStatsList={matchStatsList}
+            onSaveMatchStats={handleSaveMatchStatsDoc}
+            onDeleteMatchStats={handleDeleteMatchStatsDoc}
+          />
+        )}
+
+        {activeTab === 'inicio' && (
+          <div className="space-y-6">
+            {/* Fila Superior: Próximo Partido + Último Resultado */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Tarjeta Próximo Partido */}
+              <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-700/80 relative overflow-hidden">
+                <div className="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <Calendar className="w-3.5 h-3.5" />
+                    Próximo Partido • {teamConfig.nextMatch?.round || 'Jornada'}
+                  </span>
+                  {coachMode && (
+                    <button
+                      onClick={() => setShowNextMatchModal(true)}
+                      className="flex items-center gap-1 text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-emerald-300 transition"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" /> Editar
+                    </button>
+                  )}
+                </div>
+
+                <div className="my-5 flex items-center justify-between gap-3">
+                  <div className="flex-1 text-center flex flex-col items-center">
+                    <div className="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md mb-2 flex items-center justify-center">
+                      {teamConfig.nextMatch?.isHome ? (
+                        <ClubCrest customLogoUrl={teamConfig.customLogoUrl} className="w-13 h-13" />
+                      ) : (
+                        <TeamBadge
+                          teamName={teamConfig.nextMatch?.opponent}
+                          standings={standings}
+                          ownTeamName={teamConfig.teamName}
+                          ownLogoUrl={teamConfig.customLogoUrl}
+                          size="lg"
+                        />
+                      )}
+                    </div>
+                    <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-0.5">Local</span>
+                    <p className="text-sm sm:text-base font-extrabold leading-tight line-clamp-2">
+                      {teamConfig.nextMatch?.isHome ? teamConfig.teamName : teamConfig.nextMatch?.opponent}
+                    </p>
+                  </div>
+
+                  <div className="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-black text-base shrink-0">
+                    VS
+                  </div>
+
+                  <div className="flex-1 text-center flex flex-col items-center">
+                    <div className="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md mb-2 flex items-center justify-center">
+                      {!teamConfig.nextMatch?.isHome ? (
+                        <ClubCrest customLogoUrl={teamConfig.customLogoUrl} className="w-13 h-13" />
+                      ) : (
+                        <TeamBadge
+                          teamName={teamConfig.nextMatch?.opponent}
+                          standings={standings}
+                          ownTeamName={teamConfig.teamName}
+                          ownLogoUrl={teamConfig.customLogoUrl}
+                          size="lg"
+                        />
+                      )}
+                    </div>
+                    <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-0.5">Visitante</span>
+                    <p className="text-sm sm:text-base font-extrabold leading-tight line-clamp-2">
+                      {!teamConfig.nextMatch?.isHome ? teamConfig.teamName : teamConfig.nextMatch?.opponent}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-emerald-400" />
+                    <span>{formatDateES(teamConfig.nextMatch?.date)} • {teamConfig.nextMatch?.time} h</span>
+                  </div>
+                  <a
+                    href={
+                      teamConfig.nextMatch?.mapsUrl?.trim()
+                        ? teamConfig.nextMatch.mapsUrl.trim()
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            teamConfig.nextMatch?.venue || 'Pabellón Municipal'
+                          )}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Abrir ubicación en Google Maps"
+                    className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 underline decoration-emerald-500/50 underline-offset-2 font-semibold transition"
+                  >
+                    <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{teamConfig.nextMatch?.venue}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Tarjeta Último Resultado Disputado */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
+                      <Award className="w-3.5 h-3.5 text-emerald-600" />
+                      Último Resultado {lastPlayedMatch ? `• ${lastPlayedMatch.round}` : ''}
+                    </span>
+                    <button
+                      onClick={() => setActiveTab('resultados')}
+                      className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5"
+                    >
+                      Ver todos <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {lastPlayedMatch ? (
+                    <div className="my-4">
+                      <div className="flex items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div className="flex-1 text-center flex flex-col items-center">
+                          <div className="mb-1.5">
+                            <TeamBadge
+                              teamName={lastPlayedMatch.isHome ? teamConfig.teamName : lastPlayedMatch.opponent}
+                              standings={standings}
+                              ownTeamName={teamConfig.teamName}
+                              ownLogoUrl={teamConfig.customLogoUrl}
+                              size="md"
+                            />
+                          </div>
+                          <p className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2">
+                            {lastPlayedMatch.isHome ? teamConfig.teamName : lastPlayedMatch.opponent}
+                          </p>
+                          <span className="text-[11px] text-slate-400">Local</span>
+                        </div>
+
+                        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white font-black text-2xl shadow-inner">
+                          <span className={lastPlayedMatch.isHome ? 'text-emerald-400' : 'text-white'}>
+                            {lastPlayedMatch.isHome ? lastPlayedMatch.gf : lastPlayedMatch.gc}
+                          </span>
+                          <span className="text-slate-500 text-base">-</span>
+                          <span className={!lastPlayedMatch.isHome ? 'text-emerald-400' : 'text-white'}>
+                            {lastPlayedMatch.isHome ? lastPlayedMatch.gc : lastPlayedMatch.gf}
+                          </span>
+                        </div>
+
+                        <div className="flex-1 text-center flex flex-col items-center">
+                          <div className="mb-1.5">
+                            <TeamBadge
+                              teamName={!lastPlayedMatch.isHome ? teamConfig.teamName : lastPlayedMatch.opponent}
+                              standings={standings}
+                              ownTeamName={teamConfig.teamName}
+                              ownLogoUrl={teamConfig.customLogoUrl}
+                              size="md"
+                            />
+                          </div>
+                          <p className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2">
+                            {!lastPlayedMatch.isHome ? teamConfig.teamName : lastPlayedMatch.opponent}
+                          </p>
+                          <span className="text-[11px] text-slate-400">Visitante</span>
+                        </div>
+                      </div>
+
+                      {lastPlayedMatch.scorers && (
+                        <p className="mt-3 text-xs text-slate-600 bg-emerald-50/70 border border-emerald-100 px-3 py-2 rounded-lg">
+                          <strong className="text-emerald-800">⚽ Goleadores:</strong> {lastPlayedMatch.scorers}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center text-slate-400 text-sm">
+                      Aún no hay partidos disputados registrados.
+                    </div>
+                  )}
+                </div>
+
+                {/* Racha de últimos 5 partidos */}
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500">Racha reciente:</span>
+                  <div className="flex items-center gap-1.5">
+                    {recentForm.map((item, idx) => (
+                      <span
+                        key={idx}
+                        title={`${item.label} vs ${item.match.opponent} (${item.match.gf}-${item.match.gc})`}
+                        className={`w-6 h-6 rounded-md text-xs font-extrabold flex items-center justify-center shadow-xs ${item.color}`}
+                      >
+                        {item.res}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Fila Media: Mini-Clasificación + Estadísticas Rápidas */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Tarjeta Posición en Tabla */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-amber-500" />
+                      Situación en Liga
+                    </h3>
+                    <button
+                      onClick={() => setActiveTab('clasificacion')}
+                      className="text-xs font-bold text-emerald-600 hover:text-emerald-700"
+                    >
+                      Tabla completa
+                    </button>
+                  </div>
+
+                  {ownTeamStanding ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4 bg-emerald-50 border border-emerald-200/80 p-4 rounded-xl">
+                        <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex flex-col items-center justify-center shadow-md shrink-0">
+                          <span className="text-2xl font-black leading-none">{ownTeamStanding.position}º</span>
+                          <span className="text-[10px] uppercase font-bold tracking-wider opacity-90">Puesto</span>
+                        </div>
+                        <div>
+                          <p className="font-extrabold text-slate-900 text-base">{ownTeamStanding.name}</p>
+                          <p className="text-sm text-emerald-800 font-bold">
+                            {ownTeamStanding.pts} Puntos <span className="font-normal text-slate-600">({ownTeamStanding.pj} partidos)</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                          <span className="text-lg font-extrabold text-emerald-600 block">{ownTeamStanding.g}</span>
+                          <span className="text-[11px] font-semibold text-slate-500">Victorias</span>
+                        </div>
+                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                          <span className="text-lg font-extrabold text-amber-600 block">{ownTeamStanding.e}</span>
+                          <span className="text-[11px] font-semibold text-slate-500">Empates</span>
+                        </div>
+                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                          <span className="text-lg font-extrabold text-slate-700 block">
+                            {ownTeamStanding.dg > 0 ? `+${ownTeamStanding.dg}` : ownTeamStanding.dg}
+                          </span>
+                          <span className="text-[11px] font-semibold text-slate-500">Dif. Goles</span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">Equipo no encontrado en la clasificación.</p>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span>Goles a favor: <strong className="text-slate-800">{ownTeamStanding?.gf || 0}</strong></span>
+                  <span>Goles en contra: <strong className="text-slate-800">{ownTeamStanding?.gc || 0}</strong></span>
+                </div>
+              </div>
+
+              {/* Vista Previa de Galería */}
+              <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                    <Camera className="w-5 h-5 text-emerald-600" />
+                    Últimas Fotos del Equipo
+                  </h3>
+                  <div className="flex items-center gap-3">
+                    {coachMode && (
+                      <button
+                        onClick={() => {
+                          setEditingPhoto(null);
+                          setShowPhotoModal(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Subir Foto
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setActiveTab('galeria')}
+                      className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5"
+                    >
+                      Ir a la galería <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {sortedPhotos.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {sortedPhotos.slice(0, 3).map((photo) => (
+                      <div
+                        key={photo.id}
+                        className="group relative rounded-xl overflow-hidden aspect-video bg-slate-100 border border-slate-200 cursor-pointer"
+                      >
+                        <img
+                          src={photo.imageUrl}
+                          alt={photo.title}
+                          onClick={() => setLightboxPhoto(photo)}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {coachMode && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingPhoto(photo);
+                              setShowPhotoModal(true);
+                            }}
+                            className="absolute top-2 right-2 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-emerald-600 text-white text-[11px] font-bold shadow-md transition"
+                          >
+                            <Camera className="w-3 h-3" />
+                            Cambiar Foto
+                          </button>
+                        )}
+                        <div
+                          onClick={() => setLightboxPhoto(photo)}
+                          className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent flex flex-col justify-end p-3"
+                        >
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                            {photo.category}
+                          </span>
+                          <p className="text-white text-xs font-bold line-clamp-1">{photo.title}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-10 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <ImageIcon className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                    <p className="text-sm text-slate-500">Todavía no hay fotos subidas en la galería.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 2: RESULTADOS Y PARTIDOS
+            ------------------------------------------ */}
+        {activeTab === 'resultados' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900">Calendario y Resultados</h2>
+                <p className="text-sm text-slate-500">
+                  Temporada oficial de {teamConfig.teamName} ({sortedMatches.length} jornadas)
+                </p>
+              </div>
+              {coachMode && (
+                <button
+                  onClick={() => {
+                    setEditingMatch(null);
+                    setShowMatchModal(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                >
+                  <Plus className="w-5 h-5" />
+                  Subir Nuevo Partido / Resultado
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {sortedMatches.map((m) => {
+                const isPlayed = m.status === 'played';
+                const isBye = (m.opponent || '').trim().toUpperCase() === 'DESCANSA';
+                const gf = Number(m.gf) || 0;
+                const gc = Number(m.gc) || 0;
+                const resultBadge = !isPlayed
+                  ? { text: 'Pendiente de jugar', cls: 'bg-slate-100 text-slate-600' }
+                  : gf > gc
+                  ? { text: 'Victoria', cls: 'bg-emerald-100 text-emerald-800' }
+                  : gf === gc
+                  ? { text: 'Empate', cls: 'bg-amber-100 text-amber-800' }
+                  : { text: 'Derrota', cls: 'bg-rose-100 text-rose-800' };
+
+                const homeTeam = m.isHome ? teamConfig.teamName : m.opponent;
+                const awayTeam = m.isHome ? m.opponent : teamConfig.teamName;
+                const hasBg = Boolean(m.bgImageUrl);
+
+                const roundRivals = sortedRivalResults.filter(
+                  (r) => (r.round || '').trim().toLowerCase() === (m.round || '').trim().toLowerCase()
+                );
+                const isRoundOpen = Boolean(expandedRoundRivals[m.round]);
+
+                return (
+                  <div
+                    key={m.id}
+                    className={`relative overflow-hidden rounded-2xl p-4 sm:p-5 shadow-sm border transition ${
+                      hasBg
+                        ? 'bg-slate-900 text-white border-slate-700'
+                        : isPlayed
+                        ? 'bg-white border-slate-200'
+                        : 'bg-white border-dashed border-slate-300'
+                    }`}
+                  >
+                    {hasBg && (
+                      <div className="absolute inset-0 z-0 pointer-events-none">
+                        <img
+                          src={m.bgImageUrl}
+                          alt={`Fondo ${m.round}`}
+                          className="w-full h-full object-cover object-center"
+                        />
+                        <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[1px]" />
+                      </div>
+                    )}
+
+                    <div className={`relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b text-xs ${
+                      hasBg ? 'border-white/20' : 'border-slate-100'
+                    }`}>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                          hasBg ? 'bg-white/15 text-white' : 'text-slate-900 bg-slate-100'
+                        }`}>
+                          {m.round}
+                        </span>
+                        <span className={hasBg ? 'text-slate-200 font-medium' : 'text-slate-500 font-medium'}>
+                          {formatDateES(m.date)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {!isBye && (
+                          <span className={`px-2.5 py-0.5 rounded-full font-bold ${resultBadge.cls}`}>
+                            {resultBadge.text}
+                          </span>
+                        )}
+                        {coachMode && (
+                          <div className="flex items-center gap-1 ml-1">
+                            {isPlayed && !isBye && (
+                              <>
+                                <label
+                                  title="Poner o cambiar foto de fondo del resultado"
+                                  className={`cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+                                    hasBg
+                                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                                      : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700'
+                                  }`}
+                                >
+                                  <Camera className="w-3.5 h-3.5" />
+                                  <span>{hasBg ? 'Cambiar Fondo' : 'Foto Fondo'}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => handleQuickMatchBgUpload(m, e)}
+                                    className="hidden"
+                                  />
+                                </label>
+                                {hasBg && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveMatchBg(m)}
+                                    title="Quitar foto de fondo"
+                                    className="p-1.5 rounded-lg bg-white/15 hover:bg-rose-600 text-white transition"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </>
+                            )}
+                            <button
+                              onClick={() => {
+                                setEditingMatch(m);
+                                setShowMatchModal(true);
+                              }}
+                              title="Editar resultado o fecha"
+                              className={`p-1.5 rounded-lg transition ${
+                                hasBg
+                                  ? 'text-white/80 hover:text-white hover:bg-white/15'
+                                  : 'text-slate-500 hover:text-emerald-600 hover:bg-emerald-50'
+                              }`}
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteMatch(m.id)}
+                              title="Eliminar partido"
+                              className={`p-1.5 rounded-lg transition ${
+                                hasBg
+                                  ? 'text-white/80 hover:text-rose-300 hover:bg-white/15'
+                                  : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50'
+                              }`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {isBye ? (
+                      <div className="relative z-10 py-2 text-center text-sm font-semibold text-slate-500">
+                        Jornada de descanso para {teamConfig.teamName}
+                      </div>
+                    ) : (
+                      <div className="relative z-10 flex items-center justify-between gap-3">
+                        <div className="flex-1 flex items-center gap-3 min-w-0">
+                          <TeamBadge
+                            teamName={homeTeam}
+                            standings={standings}
+                            ownTeamName={teamConfig.teamName}
+                            ownLogoUrl={teamConfig.customLogoUrl}
+                            size="md"
+                          />
+                          <div className="min-w-0">
+                            <p className={`text-xs sm:text-sm truncate ${
+                              hasBg
+                                ? 'font-extrabold text-white drop-shadow-sm'
+                                : m.isHome
+                                ? 'font-extrabold text-slate-900'
+                                : 'font-semibold text-slate-700'
+                            }`}>
+                              {homeTeam}
+                            </p>
+                            <span className={`text-[11px] ${hasBg ? 'text-slate-300' : 'text-slate-400'}`}>Local</span>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0">
+                          {isPlayed ? (
+                            <div className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-black text-base sm:text-lg ${
+                              hasBg ? 'bg-slate-950/85 border border-white/20 text-white shadow-lg' : 'bg-slate-900 text-white'
+                            }`}>
+                              <span className={m.isHome ? 'text-emerald-400' : 'text-white'}>
+                                {m.isHome ? gf : gc}
+                              </span>
+                              <span className="text-slate-500 text-xs">-</span>
+                              <span className={!m.isHome ? 'text-emerald-400' : 'text-white'}>
+                                {m.isHome ? gc : gf}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="px-3 py-1 rounded-xl bg-slate-100 text-slate-500 font-extrabold text-xs">
+                              VS
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex-1 flex items-center justify-end gap-3 min-w-0 text-right">
+                          <div className="min-w-0">
+                            <p className={`text-xs sm:text-sm truncate ${
+                              hasBg
+                                ? 'font-extrabold text-white drop-shadow-sm'
+                                : !m.isHome
+                                ? 'font-extrabold text-slate-900'
+                                : 'font-semibold text-slate-700'
+                            }`}>
+                              {awayTeam}
+                            </p>
+                            <span className={`text-[11px] ${hasBg ? 'text-slate-300' : 'text-slate-400'}`}>Visitante</span>
+                          </div>
+                          <TeamBadge
+                            teamName={awayTeam}
+                            standings={standings}
+                            ownTeamName={teamConfig.teamName}
+                            ownLogoUrl={teamConfig.customLogoUrl}
+                            size="md"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {isPlayed && m.scorers && (
+                      <div className={`relative z-10 mt-3 pt-2.5 border-t text-xs ${
+                        hasBg ? 'border-white/20 text-slate-100' : 'border-slate-100 text-slate-600'
+                      }`}>
+                        <span className={`font-bold ${hasBg ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                          ⚽ Goleadores / Notas:{' '}
+                        </span>
+                        {m.scorers}
+                      </div>
+                    )}
+
+                    {coachMode && (
+                      <div className={`relative z-10 mt-3.5 pt-3 border-t ${hasBg ? 'border-white/20' : 'border-slate-100'}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedRoundRivals((prev) => ({
+                                ...prev,
+                                [m.round]: !prev[m.round]
+                              }))
+                            }
+                            className={`inline-flex items-center gap-2 text-xs font-extrabold px-3 py-1.5 rounded-xl transition ${
+                              hasBg
+                                ? 'bg-slate-950/75 text-emerald-300 hover:bg-slate-950'
+                                : 'bg-slate-900 text-emerald-400 hover:bg-slate-800'
+                            }`}
+                          >
+                            <Lock className="w-3.5 h-3.5" />
+                            <span>
+                              Resultados del Grupo • {m.round} ({roundRivals.length})
+                            </span>
+                            <ChevronRight
+                              className={`w-4 h-4 transition-transform ${isRoundOpen ? 'rotate-90' : ''}`}
+                            />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingRivalResult(null);
+                              setDefaultRivalRound(m.round);
+                              setDefaultRivalDate(m.date);
+                              setShowRivalResultModal(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Subir resultado rival ({m.round})
+                          </button>
+                        </div>
+
+                        {isRoundOpen && (
+                          <div className="mt-3 rounded-xl bg-slate-900/95 text-white border border-slate-800 p-3.5 divide-y divide-slate-800">
+                            {roundRivals.length > 0 ? (
+                              roundRivals.map((r) => (
+                                <div
+                                  key={r.id}
+                                  className="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                                >
+                                  <div className="flex-1 flex items-center gap-2 min-w-0">
+                                    <TeamBadge
+                                      teamName={r.home}
+                                      standings={standings}
+                                      ownTeamName={teamConfig.teamName}
+                                      ownLogoUrl={teamConfig.customLogoUrl}
+                                      size="sm"
+                                    />
+                                    <span className="font-semibold text-slate-100 truncate">{r.home}</span>
+                                  </div>
+
+                                  <div className="shrink-0 self-center">
+                                    {r.isBye ? (
+                                      <span className="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400 font-semibold text-[11px]">
+                                        Descansa
+                                      </span>
+                                    ) : (
+                                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black">
+                                        {r.scoreHome} - {r.scoreAway}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex-1 flex items-center sm:justify-end gap-2 min-w-0">
+                                    <span className="font-semibold text-slate-100 truncate sm:text-right">
+                                      {r.away}
+                                    </span>
+                                    <TeamBadge
+                                      teamName={r.away}
+                                      standings={standings}
+                                      ownTeamName={teamConfig.teamName}
+                                      ownLogoUrl={teamConfig.customLogoUrl}
+                                      size="sm"
+                                    />
+                                  </div>
+
+                                  <div className="flex items-center justify-end gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingRivalResult(r);
+                                        setShowRivalResultModal(true);
+                                      }}
+                                      title="Editar resultado"
+                                      className="p-1 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition"
+                                    >
+                                      <Edit3 className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteRivalResult(r)}
+                                      title="Borrar resultado"
+                                      className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-center text-xs text-slate-400 py-2">
+                                Aún no has subido resultados de rivales en la {m.round}. Pulsa en{' '}
+                                <strong className="text-emerald-400">+ Subir resultado rival ({m.round})</strong>.
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 3: CLASIFICACIÓN
+            ------------------------------------------ */}
+        {activeTab === 'clasificacion' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900">Clasificación de Liga</h2>
+                <p className="text-sm text-slate-500">Ordenada automáticamente por Puntos y Diferencia de Goles</p>
+              </div>
+              {coachMode && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={async () => {
+                      await syncStandingsFromAllResults(matches, rivalResults);
+                      showToast("Clasificación recalculada desde los partidos actuales");
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 font-bold text-sm shadow-sm transition"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    Recalcular desde Partidos
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditingStandingTeam(null);
+                      setShowTeamStandingModal(true);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                  >
+                    <Plus className="w-5 h-5" />
+                    Añadir Equipo Rival
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-
