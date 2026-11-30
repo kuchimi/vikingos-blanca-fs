@@ -201,17 +201,14 @@ function ClubCrest({ customLogoUrl, className = "w-12 h-12" }) {
 
       {/* Castillo de Blanca (Rojo teja) */}
       <g fill="#C2410C" stroke="#7C2D12" strokeWidth="1.5">
-        {/* Torre izquierda */}
         <rect x="64" y="112" width="18" height="62" />
         <rect x="64" y="106" width="4" height="6" />
         <rect x="71" y="106" width="4" height="6" />
         <rect x="78" y="106" width="4" height="6" />
-        {/* Torre derecha */}
         <rect x="118" y="112" width="18" height="62" />
         <rect x="118" y="106" width="4" height="6" />
         <rect x="125" y="106" width="4" height="6" />
         <rect x="132" y="106" width="4" height="6" />
-        {/* Torre central */}
         <rect x="82" y="94" width="36" height="80" />
         <rect x="83" y="87" width="6" height="7" />
         <rect x="92" y="87" width="6" height="7" />
@@ -437,7 +434,7 @@ function RivalCrest({ teamKey, className = "w-full h-full" }) {
             CARAVACA DE LA CRUZ
           </textPath>
         </text>
-        {[ -26, -15, -4, 7, 18, 29 ].map((deg, idx) => (
+        {[-26, -15, -4, 7, 18, 29].map((deg, idx) => (
           <g key={idx}>
             <circle cx={90 - 66 * Math.cos((deg * Math.PI) / 180)} cy={90 + 66 * Math.sin((deg * Math.PI) / 180)} r="2.2" fill="#1E1B38" />
             <circle cx={90 + 66 * Math.cos((deg * Math.PI) / 180)} cy={90 + 66 * Math.sin((deg * Math.PI) / 180)} r="2.2" fill="#1E1B38" />
@@ -3030,4 +3027,2327 @@ export default function App() {
               )}
             </div>
 
-            <div className="bg-white rounded-2xl shadow-
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-900 text-slate-300 text-xs uppercase tracking-wider">
+                      <th className="py-4 px-4 text-center w-14">Pos</th>
+                      <th className="py-4 px-4">Equipo</th>
+                      <th className="py-4 px-3 text-center" title="Partidos Jugados">PJ</th>
+                      <th className="py-4 px-3 text-center" title="Ganados">G</th>
+                      <th className="py-4 px-3 text-center" title="Empatados">E</th>
+                      <th className="py-4 px-3 text-center" title="Perdidos">P</th>
+                      <th className="py-4 px-3 text-center hidden sm:table-cell" title="Goles a Favor">GF</th>
+                      <th className="py-4 px-3 text-center hidden sm:table-cell" title="Goles en Contra">GC</th>
+                      <th className="py-4 px-3 text-center" title="Diferencia de Goles">DG</th>
+                      <th className="py-4 px-4 text-center bg-slate-800 text-emerald-400 font-black">PTS</th>
+                      {coachMode && <th className="py-4 px-4 text-right">Acciones</th>}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {sortedStandings.map((team, index) => {
+                      const pos = index + 1;
+                      const isOwn = team.isOwn;
+                      return (
+                        <tr
+                          key={team.id}
+                          className={`transition ${
+                            isOwn
+                              ? 'bg-emerald-50/90 font-semibold text-slate-900'
+                              : 'hover:bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <td className="py-3.5 px-4 text-center">
+                            <span
+                              className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black ${
+                                pos === 1
+                                  ? 'bg-amber-400 text-slate-950'
+                                  : pos <= 3
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {pos}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-2.5">
+                              <TeamBadge
+                                teamName={team.name}
+                                standings={standings}
+                                ownTeamName={teamConfig.teamName}
+                                ownLogoUrl={teamConfig.customLogoUrl}
+                                size="sm"
+                              />
+                              <span className={isOwn ? 'font-extrabold text-emerald-950' : 'font-medium'}>
+                                {team.name}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 text-center">{team.pj}</td>
+                          <td className="py-3.5 px-3 text-center text-emerald-700 font-medium">{team.g}</td>
+                          <td className="py-3.5 px-3 text-center text-amber-700">{team.e}</td>
+                          <td className="py-3.5 px-3 text-center text-rose-700">{team.p}</td>
+                          <td className="py-3.5 px-3 text-center hidden sm:table-cell">{team.gf}</td>
+                          <td className="py-3.5 px-3 text-center hidden sm:table-cell">{team.gc}</td>
+                          <td className="py-3.5 px-3 text-center font-medium">
+                            {team.dg > 0 ? `+${team.dg}` : team.dg}
+                          </td>
+                          <td className="py-3.5 px-4 text-center font-black text-base text-slate-900 bg-slate-50/60">
+                            {team.pts}
+                          </td>
+                          {coachMode && (
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              <button
+                                onClick={() => {
+                                  setEditingStandingTeam(team);
+                                  setShowTeamStandingModal(true);
+                                }}
+                                title="Editar estadísticas del equipo"
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-100/60 transition mr-1"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                              {!team.isOwn && (
+                                <button
+                                  onClick={() => handleDeleteStandingTeam(team)}
+                                  title="Eliminar equipo"
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-100/60 transition"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 4: GALERÍA DE FOTOS
+            ------------------------------------------ */}
+        {activeTab === 'galeria' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900">Galería del Equipo</h2>
+                <p className="text-sm text-slate-500">Recuerdos de partidos, torneos y entrenamientos de la temporada</p>
+              </div>
+              {coachMode && (
+                <button
+                  onClick={() => {
+                    setEditingPhoto(null);
+                    setShowPhotoModal(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                >
+                  <Plus className="w-5 h-5" />
+                  Subir Foto
+                </button>
+              )}
+            </div>
+
+            {sortedPhotos.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {sortedPhotos.map((photo) => (
+                  <div
+                    key={photo.id}
+                    className="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col group"
+                  >
+                    <div
+                      onClick={() => setLightboxPhoto(photo)}
+                      className="relative aspect-video bg-slate-100 overflow-hidden cursor-pointer"
+                    >
+                      <img
+                        src={photo.imageUrl}
+                        alt={photo.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-slate-900/80 text-emerald-400 backdrop-blur-sm">
+                        {photo.category}
+                      </span>
+                    </div>
+                    <div className="p-4 flex-1 flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-bold text-slate-900 text-sm line-clamp-1">{photo.title}</h3>
+                        <p className="text-xs text-slate-500 mt-0.5">{formatDateES(photo.date)}</p>
+                      </div>
+                      {coachMode && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => {
+                              setEditingPhoto(photo);
+                              setShowPhotoModal(true);
+                            }}
+                            title="Cambiar foto o título"
+                            className="p-2 rounded-xl text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePhoto(photo)}
+                            title="Borrar foto"
+                            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
+                <ImageIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                <h3 className="font-bold text-slate-800">La galería está vacía</h3>
+                <p className="text-sm text-slate-500 mt-1">Sube la primera foto del equipo desde el botón superior.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 5: PLANTILLA (JUGADORES)
+            ------------------------------------------ */}
+        {activeTab === 'plantilla' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900">Plantilla Benjamín ({sortedPlayers.length} Jugadores)</h2>
+                <p className="text-sm text-slate-500">Gestiona los dorsales, demarcaciones y estadísticas de goles y asistencias</p>
+              </div>
+              {coachMode && (
+                <button
+                  onClick={() => {
+                    setEditingPlayer(null);
+                    setShowPlayerModal(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                >
+                  <Plus className="w-5 h-5" />
+                  Añadir Jugador
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {sortedPlayers.map((player) => (
+                <div
+                  key={player.id}
+                  className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 font-black text-xl flex items-center justify-center shadow-sm">
+                        {player.number}
+                      </div>
+                      {coachMode && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => {
+                              setEditingPlayer(player);
+                              setShowPlayerModal(true);
+                            }}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePlayer(player)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-4">
+                      <h3 className="text-lg font-extrabold text-slate-900">{player.name}</h3>
+                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-600">
+                        {player.position}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Contadores de Goles y Asistencias */}
+                  <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
+                    <div className="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                      <span className="text-[11px] font-bold uppercase text-slate-400 block">Goles</span>
+                      <div className="flex items-center justify-center gap-2 mt-1">
+                        {coachMode && (
+                          <button
+                            onClick={() => handleQuickStatPlayer(player, 'goals', -1)}
+                            className="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-xs"
+                          >
+                            -
+                          </button>
+                        )}
+                        <span className="text-lg font-black text-slate-900">{player.goals || 0}</span>
+                        {coachMode && (
+                          <button
+                            onClick={() => handleQuickStatPlayer(player, 'goals', 1)}
+                            className="w-6 h-6 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-xs"
+                          >
+                            +
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                      <span className="text-[11px] font-bold uppercase text-slate-400 block">Asistencias</span>
+                      <div className="flex items-center justify-center gap-2 mt-1">
+                        {coachMode && (
+                          <button
+                            onClick={() => handleQuickStatPlayer(player, 'assists', -1)}
+                            className="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-xs"
+                          >
+                            -
+                          </button>
+                        )}
+                        <span className="text-lg font-black text-slate-900">{player.assists || 0}</span>
+                        {coachMode && (
+                          <button
+                            onClick={() => handleQuickStatPlayer(player, 'assists', 1)}
+                            className="w-6 h-6 rounded-lg bg-slate-800 text-white hover:bg-slate-700 font-bold text-xs"
+                          >
+                            +
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------
+            PESTAÑA 6: CONTROL DE ASISTENCIA (SOLO PANEL ENTRENADOR)
+            ------------------------------------------ */}
+        {coachMode && activeTab === 'asistencia' && (
+          <div className="space-y-6">
+            <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
+                  <Lock className="w-3.5 h-3.5" />
+                  Solo visible en Panel de Entrenador
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold">Control de Asistencia</h2>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  Pasa lista en entrenamientos o partidos y consulta el porcentaje de asistencia de cada jugador.
+                </p>
+              </div>
+              <button
+                onClick={handleSaveAttendanceSession}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-md transition shrink-0"
+              >
+                <Save className="w-4 h-4" />
+                Guardar Pase de Lista
+              </button>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha de la sesión</label>
+                  <input
+                    type="date"
+                    value={attendanceDate}
+                    onChange={(e) => setAttendanceDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Tipo de convocatoria</label>
+                  <select
+                    value={attendanceType}
+                    onChange={(e) => setAttendanceType(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                  >
+                    <option value="Entrenamiento">Entrenamiento</option>
+                    <option value="Partido">Partido Oficial / Amistoso</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Notas (Opcional)</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Pabellón Municipal, físico..."
+                    value={attendanceNotes}
+                    onChange={(e) => setAttendanceNotes(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Presentes: {Object.values(attendanceRecords).filter((v) => v === 'present').length}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
+                    Justificados: {Object.values(attendanceRecords).filter((v) => v === 'justified').length}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+                    Faltas: {Object.values(attendanceRecords).filter((v) => v === 'absent').length}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleMarkAllAttendance('present')}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 text-xs font-bold transition"
+                  >
+                    Marcar todos Presentes
+                  </button>
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+                {sortedPlayers.map((player) => {
+                  const currentStatus = attendanceRecords[player.id] || 'present';
+                  const pStats = playerAttendanceStats[player.id] || { present: 0, total: 0, pct: 100 };
+                  return (
+                    <div
+                      key={player.id}
+                      className="p-3.5 sm:p-4 bg-white hover:bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 font-black text-sm flex items-center justify-center shrink-0">
+                          {player.number}
+                        </div>
+                        <div>
+                          <p className="font-extrabold text-slate-900 text-sm">{player.name}</p>
+                          <p className="text-[11px] text-slate-500">
+                            {player.position} • Asistencia temporada:{' '}
+                            <span className={`font-bold ${pStats.pct >= 80 ? 'text-emerald-600' : pStats.pct >= 50 ? 'text-amber-600' : 'text-rose-600'}`}>
+                              {pStats.total > 0 ? `${pStats.pct}% (${pStats.present}/${pStats.total})` : 'Sin registros'}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={() => handleSetPlayerAttendanceStatus(player.id, 'present')}
+                          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                            currentStatus === 'present'
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'
+                          }`}
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>Asiste</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSetPlayerAttendanceStatus(player.id, 'justified')}
+                          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                            currentStatus === 'justified'
+                              ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'
+                          }`}
+                        >
+                          <Clock3 className="w-3.5 h-3.5" />
+                          <span>Justif.</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSetPlayerAttendanceStatus(player.id, 'absent')}
+                          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                            currentStatus === 'absent'
+                              ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'
+                          }`}
+                        >
+                          <UserX className="w-3.5 h-3.5" />
+                          <span>Falta</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  onClick={handleSaveAttendanceSession}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                >
+                  <Save className="w-4 h-4" />
+                  Guardar Asistencia del Día
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">Historial de Sesiones Guardadas</h3>
+                  <p className="text-xs text-slate-500">Pulsa sobre cualquier día anterior para revisarlo o modificarlo.</p>
+                </div>
+                {sortedAttendanceSessions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleExportAttendanceExcel}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition shrink-0"
+                  >
+                    <Download className="w-4 h-4" />
+                    Exportar a Excel (.xls)
+                  </button>
+                )}
+              </div>
+
+              {sortedAttendanceSessions.length > 0 ? (
+                <div className="divide-y divide-slate-100">
+                  {sortedAttendanceSessions.map((session) => {
+                    const recs = Object.values(session.records || {});
+                    const presentCount = recs.filter((v) => v === 'present').length;
+                    const justifiedCount = recs.filter((v) => v === 'justified').length;
+                    const absentCount = recs.filter((v) => v === 'absent').length;
+
+                    return (
+                      <div
+                        key={session.id}
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div
+                          onClick={() => {
+                            setAttendanceDate(session.date);
+                            setAttendanceType(session.type);
+                          }}
+                          className="cursor-pointer flex-1"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-slate-900 text-sm">
+                              {formatDateES(session.date)}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                              session.type === 'Partido'
+                                ? 'bg-indigo-100 text-indigo-800'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}>
+                              {session.type}
+                            </span>
+                          </div>
+                          {session.notes && (
+                            <p className="text-xs text-slate-500 mt-0.5">{session.notes}</p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 text-xs font-bold">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">
+                            {presentCount} Asisten
+                          </span>
+                          {justifiedCount > 0 && (
+                            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">
+                              {justifiedCount} Justif.
+                            </span>
+                          )}
+                          {absentCount > 0 && (
+                            <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">
+                              {absentCount} Faltas
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAttendanceDate(session.date);
+                              setAttendanceType(session.type);
+                            }}
+                            title="Editar este día"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAttendanceSession(session)}
+                            title="Eliminar este registro"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-sm text-slate-500">
+                  Aún no hay ningún pase de lista guardado. Elige la fecha arriba y pulsa en <strong>Guardar Asistencia del Día</strong>.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Pie de página */}
+      <footer className="relative z-10 bg-white/95 backdrop-blur-sm border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+        <p>{teamConfig.clubName || 'Blanca Fútbol Sala'} — {teamConfig.teamName} • Portal Oficial de Gestión Deportiva ({teamConfig.season})</p>
+      </footer>
+
+      {/* ==========================================
+          7. MODALES DE EDICIÓN Y FORMULARIOS
+          ========================================== */}
+
+      {showTeamSettingsModal && (
+        <TeamSettingsModal
+          config={teamConfig}
+          onClose={() => setShowTeamSettingsModal(false)}
+          onSave={handleSaveTeamConfig}
+        />
+      )}
+
+      {showNextMatchModal && (
+        <NextMatchModal
+          config={teamConfig}
+          onClose={() => setShowNextMatchModal(false)}
+          onSave={handleSaveTeamConfig}
+        />
+      )}
+
+      {showMatchModal && (
+        <MatchFormModal
+          match={editingMatch}
+          teamName={teamConfig.teamName}
+          onClose={() => {
+            setShowMatchModal(false);
+            setEditingMatch(null);
+          }}
+          onSave={handleSaveMatch}
+        />
+      )}
+
+      {showTeamStandingModal && (
+        <StandingTeamModal
+          team={editingStandingTeam}
+          onClose={() => {
+            setShowTeamStandingModal(false);
+            setEditingStandingTeam(null);
+          }}
+          onSave={handleSaveStandingTeam}
+        />
+      )}
+
+      {showPlayerModal && (
+        <PlayerFormModal
+          player={editingPlayer}
+          onClose={() => {
+            setShowPlayerModal(false);
+            setEditingPlayer(null);
+          }}
+          onSave={handleSavePlayer}
+        />
+      )}
+
+      {showPhotoModal && (
+        <PhotoUploadModal
+          photo={editingPhoto}
+          onClose={() => {
+            setShowPhotoModal(false);
+            setEditingPhoto(null);
+          }}
+          onSave={handleSavePhoto}
+        />
+      )}
+
+      {showRivalResultModal && (
+        <RivalResultModal
+          item={editingRivalResult}
+          defaultRound={defaultRivalRound}
+          defaultDate={defaultRivalDate}
+          standings={standings}
+          onClose={() => {
+            setShowRivalResultModal(false);
+            setEditingRivalResult(null);
+          }}
+          onSave={handleSaveRivalResult}
+        />
+      )}
+
+      {showCoachPinModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900">Acceso Entrenador</h3>
+              </div>
+              <button
+                onClick={() => setShowCoachPinModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 mb-4">
+              Introduce tu clave de entrenador para desbloquear la edición de resultados, clasificación, fotos y plantilla.
+            </p>
+            <form onSubmit={handleVerifyCoachPin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  Contraseña / PIN
+                </label>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  placeholder="Introduce la clave"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    if (pinError) setPinError('');
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+                />
+                {pinError && (
+                  <p className="text-xs font-semibold text-rose-600 mt-1.5">{pinError}</p>
+                )}
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowCoachPinModal(false)}
+                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm"
+                >
+                  Desbloquear
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {lightboxPhoto && (
+        <div
+          onClick={() => setLightboxPhoto(null)}
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl"
+          >
+            <div className="relative bg-black flex items-center justify-center max-h-[75vh]">
+              <img
+                src={lightboxPhoto.imageUrl}
+                alt={lightboxPhoto.title}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+              <button
+                onClick={() => setLightboxPhoto(null)}
+                className="absolute top-4 right-4 p-2 rounded-full bg-slate-900/80 text-white hover:bg-slate-800 transition"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-5 flex items-center justify-between text-white">
+              <div>
+                <span className="text-xs font-bold uppercase text-emerald-400">{lightboxPhoto.category}</span>
+                <h3 className="text-lg font-bold">{lightboxPhoto.title}</h3>
+                <p className="text-xs text-slate-400">{formatDateES(lightboxPhoto.date)}</p>
+              </div>
+              {coachMode && (
+                <button
+                  onClick={() => handleDeletePhoto(lightboxPhoto)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Eliminar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ==========================================
+// 8. COMPONENTES DE FORMULARIOS MODALES Y PANELES
+// ==========================================
+
+function MatchStatsPanel({
+  teamName,
+  players,
+  matches,
+  matchStatsList,
+  onSaveMatchStats,
+  onDeleteMatchStats
+}) {
+  const sortedDocs = useMemo(
+    () => [...matchStatsList].sort((a, b) => (b.date || "").localeCompare(a.date || "")),
+    [matchStatsList]
+  );
+
+  const buildInitialPlayerStats = (sourceStats = []) => {
+    const mapById = new Map(sourceStats.map((s) => [s.id, s]));
+    return players.map((p) => {
+      const found = mapById.get(p.id);
+      return {
+        id: p.id,
+        number: p.number,
+        name: p.name,
+        position: p.position || "Jugador",
+        secondsPlayed: Number(found?.secondsPlayed) || 0,
+        goals: Number(found?.goals) || 0,
+        assists: Number(found?.assists) || 0,
+        saves: Number(found?.saves) || 0,
+        missedPasses: Number(found?.missedPasses) || 0,
+        yellowCards: Number(found?.yellowCards) || 0,
+        redCards: Number(found?.redCards) || 0,
+        note: found?.note || ""
+      };
+    });
+  };
+
+  const [selectedDocId, setSelectedDocId] = useState(sortedDocs[0]?.id || "new");
+  const [round, setRound] = useState(sortedDocs[0]?.round || "Jornada 2");
+  const [date, setDate] = useState(sortedDocs[0]?.date || new Date().toISOString().split("T")[0]);
+  const [opponent, setOpponent] = useState(sortedDocs[0]?.opponent || "");
+  const [isHome, setIsHome] = useState(sortedDocs[0]?.isHome ?? true);
+  const [gf, setGf] = useState(sortedDocs[0]?.gf ?? 0);
+  const [gc, setGc] = useState(sortedDocs[0]?.gc ?? 0);
+  const [rows, setRows] = useState(() => buildInitialPlayerStats(sortedDocs[0]?.playerStats));
+  const [activePlayerId, setActivePlayerId] = useState(null);
+  const [viewMode, setViewMode] = useState("partido");
+
+  useEffect(() => {
+    if (selectedDocId === "new") return;
+    const target = sortedDocs.find((d) => d.id === selectedDocId) || sortedDocs[0];
+    if (target) {
+      setSelectedDocId(target.id);
+      setRound(target.round || "Jornada");
+      setDate(target.date || new Date().toISOString().split("T")[0]);
+      setOpponent(target.opponent || "");
+      setIsHome(Boolean(target.isHome));
+      setGf(Number(target.gf) || 0);
+      setGc(Number(target.gc) || 0);
+      setRows(buildInitialPlayerStats(target.playerStats));
+    } else if (sortedDocs.length === 0) {
+      setSelectedDocId("new");
+      setRows(buildInitialPlayerStats([]));
+    }
+  }, [sortedDocs, selectedDocId, players]);
+
+  const handleStartNewMatchStats = () => {
+    const nextPending = matches.find((m) => m.status !== "played" && (m.opponent || "").toUpperCase() !== "DESCANSA");
+    setSelectedDocId("new");
+    setRound(nextPending?.round || "Jornada");
+    setDate(nextPending?.date || new Date().toISOString().split("T")[0]);
+    setOpponent(nextPending?.opponent || "");
+    setIsHome(nextPending ? Boolean(nextPending.isHome) : true);
+    setGf(0);
+    setGc(0);
+    setRows(buildInitialPlayerStats([]));
+    setActivePlayerId(null);
+  };
+
+  const updatePlayerMetric = (playerId, field, delta) => {
+    setRows((prev) =>
+      prev.map((r) =>
+        r.id === playerId ? { ...r, [field]: Math.max(0, (Number(r[field]) || 0) + delta) } : r
+      )
+    );
+  };
+
+  const updatePlayerNote = (playerId, noteText) => {
+    setRows((prev) => prev.map((r) => (r.id === playerId ? { ...r, note: noteText } : r)));
+  };
+
+  const handlePersist = async (e) => {
+    e.preventDefault();
+    const payload = {
+      round: round.trim() || "Jornada",
+      date,
+      opponent: opponent.trim() || "Rival",
+      isHome,
+      gf: Number(gf) || 0,
+      gc: Number(gc) || 0,
+      playerStats: rows
+    };
+    await onSaveMatchStats(payload, selectedDocId === "new" ? null : selectedDocId);
+  };
+
+  const activePlayer = useMemo(
+    () => rows.find((r) => r.id === activePlayerId) || null,
+    [rows, activePlayerId]
+  );
+
+  const seasonTotals = useMemo(() => {
+    const map = new Map();
+    players.forEach((p) => {
+      map.set(p.id, {
+        id: p.id,
+        number: p.number,
+        name: p.name,
+        goals: 0,
+        assists: 0,
+        saves: 0,
+        missedPasses: 0,
+        yellowCards: 0,
+        redCards: 0,
+        notes: []
+      });
+    });
+
+    sortedDocs.forEach((docItem) => {
+      (docItem.playerStats || []).forEach((ps) => {
+        const current = map.get(ps.id) || {
+          id: ps.id,
+          number: ps.number,
+          name: ps.name,
+          goals: 0,
+          assists: 0,
+          saves: 0,
+          missedPasses: 0,
+          yellowCards: 0,
+          redCards: 0,
+          notes: []
+        };
+        current.goals += Number(ps.goals) || 0;
+        current.assists += Number(ps.assists) || 0;
+        current.saves += Number(ps.saves) || 0;
+        current.missedPasses += Number(ps.missedPasses) || 0;
+        current.yellowCards += Number(ps.yellowCards) || 0;
+        current.redCards += Number(ps.redCards) || 0;
+        if (ps.note && ps.note.trim()) {
+          current.notes.push(`${docItem.round || "Partido"}: ${ps.note.trim()}`);
+        }
+        map.set(ps.id, current);
+      });
+    });
+
+    return [...map.values()].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+  }, [players, sortedDocs]);
+
+  const STAT_FIELDS = [
+    { key: "goals", label: "Goles", badge: "⚽" },
+    { key: "assists", label: "Asistencias", badge: "👟" },
+    { key: "saves", label: "Paradas", badge: "🧤" },
+    { key: "missedPasses", label: "Pase fallado", badge: "❌" },
+    { key: "yellowCards", label: "T. Amarilla", badge: "🟨" },
+    { key: "redCards", label: "T. Roja", badge: "🟥" }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
+            <Lock className="w-3.5 h-3.5" />
+            Apartado Privado Entrenador • Guardado en Firebase
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold">Estadísticas y Notas de Partido</h2>
+          <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Toca a cualquier jugador para ajustar estadísticas o añadir notas (ej. mala colocación).
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode(viewMode === "partido" ? "acumulado" : "partido")}
+            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-extrabold transition"
+          >
+            {viewMode === "partido" ? "Ver Acumulado Temporada" : "Editar por Partido"}
+          </button>
+          <button
+            type="button"
+            onClick={handleStartNewMatchStats}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition"
+          >
+            <Plus className="w-4 h-4" />
+            Nuevo Partido
+          </button>
+        </div>
+      </div>
+
+      {viewMode === "partido" ? (
+        <form onSubmit={handlePersist} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="flex-1">
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                Partido guardado ({sortedDocs.length})
+              </label>
+              <select
+                value={selectedDocId}
+                onChange={(e) => setSelectedDocId(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="new">+ Nuevo registro de partido</option>
+                {sortedDocs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.round} • {d.opponent} ({d.gf}-{d.gc}) • {formatDateES(d.date)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedDocId !== "new" && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleDeleteMatchStatsDoc(selectedDocId, `${round} vs ${opponent || "Rival"}`)
+                }
+                className="self-start sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
+              >
+                <Trash2 className="w-4 h-4" />
+                Borrar Partido
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada</label>
+              <input
+                type="text"
+                value={round}
+                onChange={(e) => setRound(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Rival</label>
+              <input
+                type="text"
+                placeholder="Nombre del equipo rival"
+                value={opponent}
+                onChange={(e) => setOpponent(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 max-w-sm">
+            <div>
+              <label className="block text-xs font-bold uppercase text-emerald-700 mb-1">Goles {teamName.split(" ")[0]}</label>
+              <input
+                type="number"
+                min="0"
+                value={gf}
+                onChange={(e) => setGf(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-black text-base"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Goles Rival</label>
+              <input
+                type="number"
+                min="0"
+                value={gc}
+                onChange={(e) => setGc(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-black text-base"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Campo</label>
+              <select
+                value={isHome ? "home" : "away"}
+                onChange={(e) => setIsHome(e.target.value === "home")}
+                className="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white h-[42px]"
+              >
+                <option value="home">Local</option>
+                <option value="away">Visitante</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <p className="text-xs font-extrabold uppercase text-slate-500">
+              Jugadores ({rows.length}) — Toca un jugador para editar contadores o nota
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {rows.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActivePlayerId(p.id)}
+                  className="text-left p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 bg-slate-50/60 hover:bg-emerald-50/30 transition space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-black text-xs flex items-center justify-center shrink-0">
+                        #{p.number}
+                      </span>
+                      <span className="font-extrabold text-slate-900 text-sm truncate">{p.name}</span>
+                    </div>
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-lg shrink-0">
+                      Editar / Nota
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                      ⚽ {p.goals}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                      👟 {p.assists}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                      🧤 {p.saves}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                      ❌ Pase {p.missedPasses}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-amber-700">
+                      🟨 {p.yellowCards}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-rose-700">
+                      🟥 {p.redCards}
+                    </span>
+                  </div>
+
+                  {p.note && (
+                    <p className="text-xs text-amber-900 bg-amber-100/80 border border-amber-200 px-2.5 py-1.5 rounded-xl">
+                      📝 <strong>Nota:</strong> {p.note}
+                    </p>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition"
+            >
+              <Save className="w-4 h-4" />
+              Guardar Estadísticas y Notas en Firebase
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 className="text-base font-extrabold text-slate-900">
+            Acumulado de Temporada ({sortedDocs.length} {sortedDocs.length === 1 ? "partido" : "partidos"})
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-900 text-slate-200 text-xs uppercase">
+                  <th className="py-3 px-3">Jugador</th>
+                  <th className="py-3 px-2 text-center">⚽</th>
+                  <th className="py-3 px-2 text-center">👟</th>
+                  <th className="py-3 px-2 text-center">🧤</th>
+                  <th className="py-3 px-2 text-center">❌Pase</th>
+                  <th className="py-3 px-2 text-center">🟨</th>
+                  <th className="py-3 px-2 text-center">🟥</th>
+                  <th className="py-3 px-3">Notas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {seasonTotals.map((t) => (
+                  <tr key={t.id} className="hover:bg-slate-50">
+                    <td className="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">
+                      #{t.number} {t.name}
+                    </td>
+                    <td className="py-3 px-2 text-center font-bold">{t.goals}</td>
+                    <td className="py-3 px-2 text-center font-bold">{t.assists}</td>
+                    <td className="py-3 px-2 text-center font-bold">{t.saves}</td>
+                    <td className="py-3 px-2 text-center font-bold">{t.missedPasses}</td>
+                    <td className="py-3 px-2 text-center font-bold text-amber-700">{t.yellowCards}</td>
+                    <td className="py-3 px-2 text-center font-bold text-rose-700">{t.redCards}</td>
+                    <td className="py-3 px-3 text-xs text-slate-600">
+                      {t.notes.length > 0 ? t.notes.join(" • ") : <span className="text-slate-400">—</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activePlayer && (
+        <div
+          onClick={() => setActivePlayerId(null)}
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-2xl bg-slate-900 text-emerald-400 font-black text-base flex items-center justify-center">
+                  #{activePlayer.number}
+                </span>
+                <div>
+                  <h3 className="text-lg font-extrabold text-slate-900">{activePlayer.name}</h3>
+                  <p className="text-xs text-slate-500">{activePlayer.position}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivePlayerId(null)}
+                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {STAT_FIELDS.map((sf) => (
+                <div
+                  key={sf.key}
+                  className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 flex flex-col items-center"
+                >
+                  <span className="text-xs font-bold text-slate-600">
+                    {sf.badge} {sf.label}
+                  </span>
+                  <div className="flex items-center gap-3 mt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => updatePlayerMetric(activePlayer.id, sf.key, -1)}
+                      className="w-7 h-7 rounded-lg bg-white border border-slate-300 font-black text-slate-700 hover:bg-slate-100"
+                    >
+                      -
+                    </button>
+                    <span className="text-lg font-black text-slate-900 w-6 text-center">
+                      {activePlayer[sf.key] || 0}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updatePlayerMetric(activePlayer.id, sf.key, 1)}
+                      className="w-7 h-7 rounded-lg bg-emerald-600 font-black text-white hover:bg-emerald-700"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-extrabold uppercase text-slate-600">
+                Nota del jugador (Ej: mala colocación)
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Ej: Mala colocación en defensa o buen desmarque al segundo palo..."
+                value={activePlayer.note || ""}
+                onChange={(e) => updatePlayerNote(activePlayer.id, e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActivePlayerId(null)}
+              className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition"
+            >
+              Listo (No olvides pulsar "Guardar Estadísticas y Notas")
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TeamSettingsModal({ config, onClose, onSave }) {
+  const [clubName, setClubName] = useState(config.clubName || 'Blanca Fútbol Sala');
+  const [teamName, setTeamName] = useState(config.teamName || 'VIKINGOS SONDOS BLANCA FS');
+  const [category, setCategory] = useState(config.category || 'Primera Benjamín F.S., Grupo Único');
+  const [season, setSeason] = useState(config.season || 'Temporada 2026-2027');
+  const [customLogoUrl, setCustomLogoUrl] = useState(config.customLogoUrl || '');
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState(config.backgroundImageUrl || '');
+  const [familyPin, setFamilyPin] = useState(config.familyPin || 'Viking@s2026');
+  const [coachPin, setCoachPin] = useState(config.coachPin || 'blanca2026');
+
+  const handleLogoFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 256;
+        const scale = Math.min(MAX_SIZE / img.width, MAX_SIZE / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setCustomLogoUrl(canvas.toDataURL('image/png'));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleBgFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 1280;
+        const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setBackgroundImageUrl(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      ...config,
+      clubName,
+      teamName,
+      category,
+      season,
+      customLogoUrl,
+      backgroundImageUrl,
+      familyPin: familyPin.trim() || 'Viking@s2026',
+      coachPin: coachPin.trim() || 'blanca2026'
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">Configuración del Club y Equipo</h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="w-16 h-16 rounded-xl bg-white p-1 border border-slate-200 flex items-center justify-center shrink-0">
+              <ClubCrest customLogoUrl={customLogoUrl} className="w-14 h-14" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Escudo del Club</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleLogoFileChange}
+                className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+              />
+              {customLogoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setCustomLogoUrl('')}
+                  className="mt-1 text-[11px] font-semibold text-rose-600 hover:underline"
+                >
+                  Restaurar escudo oficial por defecto
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label className="block text-xs font-bold uppercase text-slate-500">
+              Foto de Fondo de la Web (Opcional)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleBgFileChange}
+              className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+            {backgroundImageUrl && (
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <img
+                  src={backgroundImageUrl}
+                  alt="Vista previa fondo"
+                  className="h-12 w-20 object-cover rounded-lg border border-slate-300"
+                />
+                <button
+                  type="button"
+                  onClick={() => setBackgroundImageUrl('')}
+                  className="text-xs font-semibold text-rose-600 hover:underline"
+                >
+                  Quitar foto de fondo
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre del Club</label>
+            <input
+              type="text"
+              required
+              value={clubName}
+              onChange={(e) => setClubName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre del Equipo</label>
+            <input
+              type="text"
+              required
+              value={teamName}
+              onChange={(e) => setTeamName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría / Grupo</label>
+            <input
+              type="text"
+              required
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Temporada</label>
+            <input
+              type="text"
+              required
+              value={season}
+              onChange={(e) => setSeason(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Clave de Acceso a la Web (Familias / Invitados)</label>
+            <input
+              type="text"
+              required
+              value={familyPin}
+              onChange={(e) => setFamilyPin(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-mono"
+            />
+            <p className="text-[11px] text-slate-400 mt-1">La contraseña que necesitan para entrar a ver la página.</p>
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Clave / PIN de Entrenador</label>
+            <input
+              type="text"
+              required
+              value={coachPin}
+              onChange={(e) => setCoachPin(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-mono"
+            />
+            <p className="text-[11px] text-slate-400 mt-1">Solo quien conozca esta clave podrá editar datos y ver las pestañas privadas.</p>
+          </div>
+          <div className="flex justify-end gap-2 pt-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-1.5">
+              <Save className="w-4 h-4" /> Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function NextMatchModal({ config, onClose, onSave }) {
+  const nm = config.nextMatch || {};
+  const [round, setRound] = useState(nm.round || 'Jornada 2');
+  const [opponent, setOpponent] = useState(nm.opponent || '');
+  const [date, setDate] = useState(nm.date || '');
+  const [time, setTime] = useState(nm.time || '10:00');
+  const [venue, setVenue] = useState(nm.venue || '');
+  const [mapsUrl, setMapsUrl] = useState(nm.mapsUrl || '');
+  const [isHome, setIsHome] = useState(nm.isHome ?? false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      ...config,
+      nextMatch: { round, opponent, date, time, venue, mapsUrl, isHome }
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">Editar Próximo Partido</h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada</label>
+              <input
+                type="text"
+                required
+                value={round}
+                onChange={(e) => setRound(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Condición</label>
+              <select
+                value={isHome ? 'home' : 'away'}
+                onChange={(e) => setIsHome(e.target.value === 'home')}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                <option value="home">Jugamos en Casa (Local)</option>
+                <option value="away">Jugamos Fuera (Visitante)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Equipo Rival</label>
+            <input
+              type="text"
+              required
+              value={opponent}
+              onChange={(e) => setOpponent(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Hora</label>
+              <input
+                type="time"
+                required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Pabellón / Pista</label>
+            <input
+              type="text"
+              required
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              Enlace directo Google Maps (Opcional)
+            </label>
+            <input
+              type="url"
+              placeholder="Si lo dejas vacío, buscará el pabellón automáticamente"
+              value={mapsUrl}
+              onChange={(e) => setMapsUrl(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Guardar Próximo Partido
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function MatchFormModal({ match, teamName, onClose, onSave }) {
+  const [round, setRound] = useState(match?.round || 'Jornada 2');
+  const [opponent, setOpponent] = useState(match?.opponent || '');
+  const [date, setDate] = useState(match?.date || new Date().toISOString().split('T')[0]);
+  const [isHome, setIsHome] = useState(match?.isHome ?? true);
+  const [status, setStatus] = useState(match?.status || 'played');
+  const [gf, setGf] = useState(match?.gf ?? 0);
+  const [gc, setGc] = useState(match?.gc ?? 0);
+  const [scorers, setScorers] = useState(match?.scorers || '');
+  const [bgImageUrl, setBgImageUrl] = useState(match?.bgImageUrl || '');
+  const [syncStandings, setSyncStandings] = useState(true);
+
+  const handleMatchBgChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 900;
+        const scaleSize = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+        canvas.width = img.width * scaleSize;
+        canvas.height = img.height * scaleSize;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setBgImageUrl(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(
+      { round, opponent, date, isHome, status, gf: Number(gf), gc: Number(gc), scorers, bgImageUrl },
+      status === 'played' && syncStandings
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {match ? 'Editar Partido / Resultado' : 'Subir Nuevo Resultado'}
+          </h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada / Torneo</label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: Jornada 2"
+                value={round}
+                onChange={(e) => setRound(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Condición</label>
+              <select
+                value={isHome ? 'home' : 'away'}
+                onChange={(e) => setIsHome(e.target.value === 'home')}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                <option value="home">Local ({teamName})</option>
+                <option value="away">Visitante ({teamName})</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Estado</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                <option value="played">Finalizado (Con Resultado)</option>
+                <option value="scheduled">Pendiente / Programado</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Equipo Rival</label>
+            <input
+              type="text"
+              required
+              placeholder="Nombre del equipo rival"
+              value={opponent}
+              onChange={(e) => setOpponent(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          {status === 'played' && (
+            <>
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-emerald-700 mb-1">
+                    Goles {teamName}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={gf}
+                    onChange={(e) => setGf(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-lg font-black text-center"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Goles Rival
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={gc}
+                    onChange={(e) => setGc(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-lg font-black text-center"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  Goleadores y Notas del Partido
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ej: Leon (2), Diego (1), Abril (1)"
+                  value={scorers}
+                  onChange={(e) => setScorers(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label className="block text-xs font-bold uppercase text-slate-500">
+                  Foto de Fondo del Resultado (Opcional)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleMatchBgChange}
+                  className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                />
+                {bgImageUrl && (
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <img
+                      src={bgImageUrl}
+                      alt="Vista previa fondo resultado"
+                      className="h-12 w-20 object-cover rounded-lg border border-slate-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setBgImageUrl('')}
+                      className="text-xs font-semibold text-rose-600 hover:underline"
+                    >
+                      Quitar foto de fondo
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={syncStandings}
+                  onChange={(e) => setSyncStandings(e.target.checked)}
+                  className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
+                />
+                <span className="text-xs font-semibold text-emerald-900">
+                  Sumar automáticamente estos puntos y goles a {teamName} en la Clasificación
+                </span>
+              </label>
+            </>
+          )}
+
+          <div className="flex justify-end gap-2 pt-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Guardar Partido
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function StandingTeamModal({ team, onClose, onSave }) {
+  const [name, setName] = useState(team?.name || '');
+  const [logoUrl, setLogoUrl] = useState(team?.logoUrl || '');
+  const [pj, setPj] = useState(team?.pj ?? 0);
+  const [g, setG] = useState(team?.g ?? 0);
+  const [e, setE] = useState(team?.e ?? 0);
+  const [p, setP] = useState(team?.p ?? 0);
+  const [gf, setGf] = useState(team?.gf ?? 0);
+  const [gc, setGc] = useState(team?.gc ?? 0);
+
+  const handleTeamLogoChange = (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 160;
+        const scale = Math.min(MAX_SIZE / img.width, MAX_SIZE / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setLogoUrl(canvas.toDataURL('image/png'));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (ev) => {
+    ev.preventDefault();
+    onSave({
+      name,
+      logoUrl,
+      pj: Number(pj),
+      g: Number(g),
+      e: Number(e),
+      p: Number(p),
+      gf: Number(gf),
+      gc: Number(gc),
+      isOwn: team?.isOwn || false
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {team ? 'Editar Equipo en Clasificación' : 'Añadir Equipo Rival'}
+          </h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+              {logoUrl ? (
+                <img src={logoUrl} alt="Escudo" className="w-full h-full object-contain" />
+              ) : (
+                <Shield className="w-6 h-6 text-slate-300" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Escudo del Equipo</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleTeamLogoChange}
+                className="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre del Equipo</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(ev) => setName(ev.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-2">
+            <div>
+              <label className="block text-xs font-bold text-center text-slate-500 mb-1">PJ</label>
+              <input type="number" min="0" value={pj} onChange={(ev) => setPj(ev.target.value)} className="w-full px-2 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-center text-emerald-600 mb-1">G</label>
+              <input type="number" min="0" value={g} onChange={(ev) => setG(ev.target.value)} className="w-full px-2 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-center text-amber-600 mb-1">E</label>
+              <input type="number" min="0" value={e} onChange={(ev) => setE(ev.target.value)} className="w-full px-2 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-center text-rose-600 mb-1">P</label>
+              <input type="number" min="0" value={p} onChange={(ev) => setP(ev.target.value)} className="w-full px-2 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">Goles a Favor (GF)</label>
+              <input type="number" min="0" value={gf} onChange={(ev) => setGf(ev.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">Goles en Contra (GC)</label>
+              <input type="number" min="0" value={gc} onChange={(ev) => setGc(ev.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-sm font-bold" />
+            </div>
+          </div>
+
+          <p className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg text-center">
+            Puntos calculados automáticamente: <strong className="text-slate-900">{Number(g) * 3 + Number(e)} pts</strong>
+          </p>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Guardar Datos
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function PlayerFormModal({ player, onClose, onSave }) {
+  const [number, setNumber] = useState(player?.number ?? 1);
+  const [name, setName] = useState(player?.name || '');
+  const [position, setPosition] = useState(player?.position || 'Jugador');
+  const [goals, setGoals] = useState(player?.goals ?? 0);
+  const [assists, setAssists] = useState(player?.assists ?? 0);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      number: Number(number),
+      name: name.trim(),
+      position,
+      goals: Number(goals),
+      assists: Number(assists)
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {player ? 'Editar Ficha de Jugador' : 'Nuevo Jugador en Plantilla'}
+          </h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Dorsal</label>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                required
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-black text-base"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre</label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: LEON"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Demarcación / Posición</label>
+            <select
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="Jugador">Jugador</option>
+              <option value="Portero">Portero</option>
+              <option value="Portera">Portera</option>
+              <option value="Cierre">Cierre</option>
+              <option value="Ala">Ala</option>
+              <option value="Pívot">Pívot</option>
+              <option value="Universal">Universal</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Goles</label>
+              <input
+                type="number"
+                min="0"
+                value={goals}
+                onChange={(e) => setGoals(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Asistencias</label>
+              <input
+                type="number"
+                min="0"
+                value={assists}
+                onChange={(e) => setAssists(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Guardar Jugador
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function PhotoUploadModal({ photo, onClose, onSave }) {
+  const [title, setTitle] = useState(photo?.title || '');
+  const [date, setDate] = useState(photo?.date || new Date().toISOString().split('T')[0]);
+  const [category, setCategory] = useState(photo?.category || 'Partido');
+  const [imagePreview, setImagePreview] = useState(photo?.imageUrl || '');
+  const [processing, setProcessing] = useState(false);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProcessing(true);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 900;
+        const scaleSize = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+        canvas.width = img.width * scaleSize;
+        canvas.height = img.height * scaleSize;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        setImagePreview(compressedDataUrl);
+        setProcessing(false);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!imagePreview) return;
+    onSave({
+      title,
+      date,
+      category,
+      imageUrl: imagePreview
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {photo ? 'Cambiar Foto / Editar Publicación' : 'Subir Foto a la Galería'}
+          </h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Seleccionar Imagen desde Móvil o PC</label>
+            <input
+              type="file"
+              accept="image/*"
+              required={!photo}
+              onChange={handleFileChange}
+              className="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+          </div>
+
+          {processing && (
+            <p className="text-xs text-emerald-600 font-semibold animate-pulse">Optimizando imagen...</p>
+          )}
+
+          {imagePreview && (
+            <div className="rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100">
+              <img src={imagePreview} alt="Vista previa" className="w-full h-full object-cover" />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Título o Descripción</label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Celebración tras ganar la Jornada 6"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                <option value="Partido">Partido</option>
+                <option value="Torneo">Torneo</option>
+                <option value="Entrenamiento">Entrenamiento</option>
+                <option value="Equipo">Equipo</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={!imagePreview || processing}
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold"
+            >
+              {photo ? 'Guardar Cambios' : 'Publicar Foto'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function formatDateES(dateString) {
+  if (!dateString) return '';
+  const parts = dateString.split('-');
+  if (parts.length !== 3) return dateString;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function RivalResultModal({ item, defaultRound, defaultDate, standings, onClose, onSave }) {
+  const rivalTeams = standings.filter((t) => !t.isOwn).map((t) => t.name);
+  const [round, setRound] = useState(item?.round || defaultRound || 'Jornada 2');
+  const [date, setDate] = useState(item?.date || defaultDate || new Date().toISOString().split('T')[0]);
+  const [home, setHome] = useState(item?.home || rivalTeams[0] || '');
+  const [away, setAway] = useState(item?.away || rivalTeams[1] || '');
+  const [scoreHome, setScoreHome] = useState(item?.scoreHome ?? 0);
+  const [scoreAway, setScoreAway] = useState(item?.scoreAway ?? 0);
+  const [isBye, setIsBye] = useState(Boolean(item?.isBye));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      round: round.trim(),
+      date,
+      home: isBye ? 'Descansa' : home,
+      away,
+      scoreHome: isBye ? null : Number(scoreHome),
+      scoreAway: isBye ? null : Number(scoreAway),
+      isBye
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {item ? 'Editar Resultado de Rivales' : 'Añadir Resultado de Rivales'}
+          </h3>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Jornada</label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: Jornada 2"
+                value={round}
+                onChange={(e) => setRound(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isBye}
+              onChange={(e) => setIsBye(e.target.checked)}
+              className="w-4 h-4 rounded text-emerald-600"
+            />
+            <span>Equipo que descansa en esta jornada</span>
+          </label>
+
+          {!isBye && (
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Equipo Local</label>
+              <select
+                value={home}
+                onChange={(e) => setHome(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                {rivalTeams.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              {isBye ? 'Equipo que descansa' : 'Equipo Visitante'}
+            </label>
+            <select
+              value={away}
+              onChange={(e) => setAway(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              {rivalTeams.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+
+          {!isBye && (
+            <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label className="block text-xs font-bold text-center text-slate-600 mb-1">Goles Local</label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={scoreHome}
+                  onChange={(e) => setScoreHome(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-black text-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-center text-slate-600 mb-1">Goles Visitante</label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={scoreAway}
+                  onChange={(e) => setScoreAway(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-black text-lg"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold"
+            >
+              Guardar Resultado
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
