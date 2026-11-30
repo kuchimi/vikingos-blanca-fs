@@ -3777,6 +3777,11 @@ function MatchStatsPanel({
   onSaveMatchStats,
   onDeleteMatchStats
 }) {
+const handleDeleteMatchStatsDoc = (docId, label) => {
+    if (typeof onDeleteMatchStats === "function") {
+      onDeleteMatchStats(docId, label);
+    }
+  };
   const sortedDocs = useMemo(
     () => [...matchStatsList].sort((a, b) => (b.date || "").localeCompare(a.date || "")),
     [matchStatsList]
@@ -3971,7 +3976,130 @@ yellowCards: 0,
       { key: "secondsPlayed", label: "Tiempo jugado", badge: "⏱️" },
       { key: "yellowCards", label: "T. Amarilla", badge: "🟨" },
     { key: "redCards", label: "T. Roja", badge: "🟥" }
+];
+    const handleExportStatsExcel = () => {
+    const escapeHtml = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const formatTime = (sec) => {
+      const totalSec = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(totalSec / 60);
+      const remSec = totalSec % 60;
+      return `${mins}m ${String(remSec).padStart(2, "0")}s`;
+    };
+
+    const matchTitle = `${round || "Jornada"} vs ${opponent || "Rival"} (${gf}-${gc})${
+      date ? ` - ${formatDateES(date)}` : ""
+    }`;
+
+    const matchRowsHtml = rows
+      .map(
+        (p) => `
+        <tr>
+          <td style="text-align:center;font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${escapeHtml(p.number)}</td>
+          <td style="font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${escapeHtml(p.name)}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.goals) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.assists) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.saves) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.missedPasses) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.yellowCards) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.redCards) || 0}</td>
+          <td style="text-align:center;font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${formatTime(p.secondsPlayed)}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(p.secondsPlayed) || 0}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(p.note || "")}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    const seasonRowsHtml = seasonTotals
+      .map(
+        (t) => `
+        <tr>
+          <td style="text-align:center;font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${escapeHtml(t.number)}</td>
+          <td style="font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${escapeHtml(t.name)}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.goals) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.assists) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.saves) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.missedPasses) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.yellowCards) || 0}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.redCards) || 0}</td>
+          <td style="text-align:center;font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${formatTime(t.secondsPlayed)}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${Number(t.secondsPlayed) || 0}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(t.notes.join(" | "))}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    const excelHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8" /></head>
+      <body>
+        <table>
+          <tr>
+            <td colspan="11" style="font-size:15px;font-weight:bold;background:#064e3b;color:#ffffff;padding:10px;">
+              ESTADISTICAS PARTIDO (${escapeHtml(matchTitle)}) — ${escapeHtml(teamName)}
+            </td>
+          </tr>
+          <tr>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Dorsal</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Jugador</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Goles</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Asistencias</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Paradas</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Pases fallados</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">T. Amarilla</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">T. Roja</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Tiempo jugado</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Segundos</th>
+            <th style="background:#0f172a;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Notas</th>
+          </tr>
+          ${matchRowsHtml}
+          <tr><td colspan="11" style="padding:8px;"></td></tr>
+          <tr>
+            <td colspan="11" style="font-size:15px;font-weight:bold;background:#0f172a;color:#34d399;padding:10px;">
+              ACUMULADO DE TEMPORADA (${sortedDocs.length} partidos) — ${escapeHtml(teamName)}
+            </td>
+          </tr>
+          <tr>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Dorsal</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Jugador</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Goles</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Asistencias</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Paradas</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Pases fallados</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">T. Amarilla</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">T. Roja</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Tiempo jugado</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Segundos</th>
+            <th style="background:#1e293b;color:#ffffff;padding:8px;border:1px solid #cbd5e1;">Notas</th>
+          </tr>
+          ${seasonRowsHtml}
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(["\ufeff", excelHtml], {
+      type: "application/vnd.ms-excel;charset=utf-8;"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const todayStr = new Date().toISOString().split("T")[0];
+    link.href = url;
+    link.setAttribute("download", `Estadisticas_Vikingos_Blanca_FS_${todayStr}.xls`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   ];
+
 
   return (
     <div className="space-y-6">
@@ -3988,11 +4116,18 @@ yellowCards: 0,
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+         <button
+            type="button"
+            onClick={handleExportStatsExcel}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition"
+          >
+            <Download className="w-4 h-4" />
+            Exportar a Excel (.xls)
+          </button>
           <button
             type="button"
             onClick={() => setViewMode(viewMode === "partido" ? "acumulado" : "partido")}
             className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-extrabold transition"
-          >
             {viewMode === "partido" ? "Ver Acumulado Temporada" : "Editar por Partido"}
           </button>
           <button
